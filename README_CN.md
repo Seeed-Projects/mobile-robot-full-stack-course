@@ -86,8 +86,8 @@ flowchart LR
 | M3 | [雷达与多传感器融合](docs/M03-LiDAR-and-Multi-Sensor-Fusion/README.md) | LiDAR、IMU、GNSS、CAN-FD、PTP、EKF | ✅ Completed |
 | M4 | AI 视觉与边缘加速 | YOLO、跟踪、分割、6D 位姿、Isaac ROS | ✅ Completed |
 | M5 | 三维重建与 SLAM | ORB-SLAM3、Fast-LIO、R3LIVE、3DGS、语义地图 | ✅ Completed |
-| M6 | [决策层：定位导航与路径规划（4 课时）](docs/M06-Localization-Navigation-and-Path-Planning/README_zh_CN.md) | 激光建图、保存地图、AMCL 重定位、全局 / 局部规划、点云障碍检测 | 🚧 四节正文、公式图解与仿真教程已编写；预测、多机闭环与实车待验证 |
-| M7 | [视觉语言导航：Jetson与底盘仿真](docs/M07-Vision-Language-Navigation/README_zh_CN.md) · [代码](docs/M07-Vision-Language-Navigation/code/README_zh_CN.md) | VLN基础、LightNav原理、Jetson底盘仿真与冰箱导航Demo | ✅ Completed |
+| M6 | [决策层：定位导航与路径规划](docs/M06-Localization-Navigation-and-Path-Planning/README_zh_CN.md) | 激光建图、保存地图、AMCL 重定位、全局 / 局部规划、点云障碍检测 | ✅ Completed |
+| M7 | [视觉语言导航](docs/M07-Vision-Language-Navigation/README_zh_CN.md) · [代码](docs/M07-Vision-Language-Navigation/code/README_zh_CN.md) | VLN基础、LightNav原理、Jetson底盘仿真与冰箱导航Demo | ✅ Completed |
 | M8 | 云台与主动视觉 | 云台控制、目标跟踪、底盘协同 | ⏳ 计划中 |
 | M9 | 机械臂与操作 | MoveIt 2、Pinocchio、手眼标定、GraspNet | ⏳ 计划中 |
 | M10 | 综合项目 | 巡检、BEV+3DGS、VLN、语义抓取 | ⏳ 计划中 |
@@ -111,6 +111,39 @@ flowchart LR
 无需一次购买全部硬件。前期模块可以仅使用 J501 和单路相机，导航和机械臂相关硬件可在后续逐步增加。
 
 ![image](./assets/images/amr_structural_frame.jpg)
+### 底盘 BOM
+以下价格均为源文档提供的参考价格，不包含运输费用、税费、进口关税，也未考虑商品价格波动。
+
+#### 机械与电气部件
+
+| 部件名称 | 型号 / 规格 | 数量 | 参考单价 | 参考总价 | 购买链接 |
+| --- | --- | ---: | ---: | ---: | --- |
+| 轮毂电机（含驱动器） | DM-H65 | 2 | USD 102.00 | USD 204.00 | [淘宝](https://item.taobao.com/item.htm?id=1002963236796) |
+| 万向轮 | 2 英寸 | 4 | USD 1.25 | USD 5.00 | [淘宝](https://item.taobao.com/item.htm?id=983591596145) |
+| 直线光轴导轨 | 10 × 100 mm | 4 | USD 1.65 | USD 6.60 | [天猫](https://detail.tmall.com/item.htm?id=1059125228704&skuId=6265384679529) |
+| SCS 箱式直线滑块 | 10 mm | 4 | USD 1.20 | USD 4.80 | [天猫](https://detail.tmall.com/item.htm?id=768281961318&skuId=5270283392468) |
+| 压缩弹簧 | 1 × 12 × 90 mm | 4 | USD 0.80 | USD 3.20 | [天猫](https://detail.tmall.com/item.htm?id=681532707350&skuId=5054730067587) |
+| 锂电池 | 48 V, 20 Ah | 1 | USD 45.00 | USD 45.00 | [淘宝](https://item.taobao.com/item.htm?id=742408712433) |
+| 螺丝螺母套装 | M5 × 8 | 50 | -- | CNY 3.69 | [天猫](https://detail.tmall.com/item.htm?id=733911022247) |
+| 螺丝螺母套装 | M5 × 16 | 20 | -- | CNY 3.42 | [天猫](https://detail.tmall.com/item.htm?id=670156781468) |
+
+**参考小计：269.60 美元 + 7.11 元人民币**
+
+#### 铝型材与连接件
+
+源文档仅提供以下部件的参考总价，未提供单件价格。
+
+| 部件名称 | 长度 | 数量 | 参考总价 | 购买链接 |
+| --- | ---: | ---: | ---: | --- |
+| 欧标 20 系列银色阳极氧化铝型材 | 450 mm | 8 | CNY 50.00 | [淘宝](https://item.taobao.com/item.htm?id=758268175413) |
+| 欧标 20 系列银色阳极氧化铝型材 | 490 mm | 4 | CNY 27.00 | [淘宝](https://item.taobao.com/item.htm?id=758268175413) |
+| 欧标 20 系列银色阳极氧化铝型材 | 116 mm | 8 | CNY 13.00 | [淘宝](https://item.taobao.com/item.htm?id=758268175413) |
+| 欧标 20 系列角码 | 未注明 | 50 | CNY 35.00 | [淘宝](https://item.taobao.com/item.htm?id=758268175413) |
+
+**参考小计：125.00 元人民币**
+
+
+> 注意：以上费用仅供参考，实际采购成本以购买时的商品价格、运输费用及相关税费为准。
 
 ### DM-H65 底盘 Python SDK
 
@@ -124,9 +157,8 @@ flowchart LR
 mobile-robot-full-stack-course/
 ├── hardware/             # 硬件相关文件
 ├── docs/                 # 课程文档
-├── modules/              # 各课程模块代码
 ├── projects/             # 综合项目
-├── robot_drivers/        # 移动底盘 Python 驱动与 WebUI
+├── hardware/             # 移动底盘 Python 驱动与 WebUI
 ├── assets/               # 图片和视频
 ├── README.md
 ├── README_CN.md

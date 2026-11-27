@@ -50,7 +50,7 @@ flowchart LR
     M4[M4 AI Perception]
     M5[M5 SLAM and Reconstruction]
     M6[M6 Autonomous Navigation]
-    M7[M7 Semantic Navigation]
+    M7[M7 Vision-Language Navigation and Learning-Based Decision-Making]
     M8[M8 Active Vision]
     M9[M9 Robotic Arm Manipulation]
     M10[M10 Integrated Projects]
@@ -85,11 +85,11 @@ The course is planned as **11 modules, about 43 class hours** in total. Starting
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | M1     | Platform Introduction and Development Environment                                                                                        | J501, JetPack, Docker, ROS 2                                                                   | ✅ Completed                                                          |
 | M2     | Vision System Foundations                                                                                                                | CSI, GMSL2, RGB-D, calibration, BEV                                                            | ✅ Completed                                                          |
-| M3     | LiDAR and Sensor Fusion                                                                                                                  | LiDAR, IMU, GNSS, CAN-FD, PTP, EKF                                                             | ✅ Completed                                                          |
+| M3     | [LiDAR and Multi-Sensor Fusion](docs/M03-LiDAR-and-Multi-Sensor-Fusion/README.md)                                                       | LiDAR, IMU, GNSS, CAN-FD, PTP, EKF                                                             | ✅ Completed                                                          |
 | M4     | AI Vision and Edge Acceleration                                                                                                          | YOLO, tracking, segmentation, 6D pose, Isaac ROS                                               | ✅ Completed                                                          |
 | M5     | 3D Reconstruction and SLAM                                                                                                               | ORB-SLAM3, Fast-LIO, R3LIVE, 3DGS, semantic maps                                               | ✅ Completed                                                      |
-| M6     | [Decision Layer: Localization, Navigation, and Path Planning (4 class hours)](docs/M06-Localization-Navigation-and-Path-Planning/README.md) | LiDAR mapping, map saving, AMCL relocalization, global/local planning, point-cloud obstacle detection | 🚧 Four lesson texts, formulas, diagrams, and simulation tutorials supplied; prediction, formation, and hardware pending |
-| M7     | [Vision-Language Navigation](docs/M07-Vision-Language-Navigation/README.md) · [Code](docs/M07-Vision-Language-Navigation/code/README.md) | VLN fundamentals, LightNav principles, Jetson chassis simulation, refrigerator navigation demo | ✅ Completed  |
+| M6     | [Decision Layer: Localization, Navigation, and Path Planning](docs/M06-Localization-Navigation-and-Path-Planning/README.md) | LiDAR mapping, map saving, AMCL relocalization, global/local planning, point-cloud obstacle detection | ✅ Completed |
+| M7     | [Vision-Language Navigation](docs/M07-Vision-Language-Navigation/README.md) · [Code](docs/M07-Vision-Language-Navigation/code/README.md) | VLN fundamentals, LightNav principles, Jetson chassis simulation, refrigerator navigation demo | ✅ Completed |
 | M8     | PTZ and Active Vision                                                                                                                    | PTZ control, target tracking, chassis coordination                                             | ⏳ Planned                                                            |
 | M9     | Robotic Arm and Manipulation                                                                                                             | MoveIt 2, Pinocchio, hand-eye calibration, GraspNet                                            | ⏳ Planned                                                            |
 | M10    | Integrated Projects                                                                                                                      | inspection, BEV+3DGS, VLN, semantic grasping                                                   | ⏳ Planned                                                            |
@@ -116,6 +116,40 @@ You do not need to purchase all hardware at once. Early modules can be completed
 
 ![image](./assets/images/amr_structural_frame.jpg)
 
+### Chassis BOM
+
+The following prices are reference prices from the source document. They exclude shipping, taxes, import duties, and price fluctuations.
+
+#### Mechanical and Electrical Components
+
+| Component | Model / Specification | Quantity | Reference Unit Price | Reference Total | Purchase Link |
+| --- | --- | ---: | ---: | ---: | --- |
+| Hub motor (with driver) | DM-H65 | 2 | USD 102.00 | USD 204.00 | [Taobao](https://item.taobao.com/item.htm?id=1002963236796) |
+| Caster wheel | 2 in | 4 | USD 1.25 | USD 5.00 | [Taobao](https://item.taobao.com/item.htm?id=983591596145) |
+| Linear shaft guide rail | 10 × 100 mm | 4 | USD 1.65 | USD 6.60 | [Tmall](https://detail.tmall.com/item.htm?id=1059125228704&skuId=6265384679529) |
+| SCS box-type linear bearing block | 10 mm | 4 | USD 1.20 | USD 4.80 | [Tmall](https://detail.tmall.com/item.htm?id=768281961318&skuId=5270283392468) |
+| Compression spring | 1 × 12 × 90 mm | 4 | USD 0.80 | USD 3.20 | [Tmall](https://detail.tmall.com/item.htm?id=681532707350&skuId=5054730067587) |
+| Lithium battery | 48 V, 20 Ah | 1 | USD 45.00 | USD 45.00 | [Taobao](https://item.taobao.com/item.htm?id=742408712433) |
+| Screw and nut set | M5 × 8 | 50 | -- | CNY 3.69 | [Tmall](https://detail.tmall.com/item.htm?id=733911022247) |
+| Screw and nut set | M5 × 16 | 20 | -- | CNY 3.42 | [Tmall](https://detail.tmall.com/item.htm?id=670156781468) |
+
+**Reference subtotal: USD 269.60 + CNY 7.11**
+
+#### Aluminum Extrusions and Connectors
+
+The source document provides only the following reference totals, not individual unit prices.
+
+| Component | Length | Quantity | Reference Total | Purchase Link |
+| --- | ---: | ---: | ---: | --- |
+| European-standard 20-series silver anodized aluminum extrusion | 450 mm | 8 | CNY 50.00 | [Taobao](https://item.taobao.com/item.htm?id=758268175413) |
+| European-standard 20-series silver anodized aluminum extrusion | 490 mm | 4 | CNY 27.00 | [Taobao](https://item.taobao.com/item.htm?id=758268175413) |
+| European-standard 20-series silver anodized aluminum extrusion | 116 mm | 8 | CNY 13.00 | [Taobao](https://item.taobao.com/item.htm?id=758268175413) |
+| European-standard 20-series corner bracket | Not specified | 50 | CNY 35.00 | [Taobao](https://item.taobao.com/item.htm?id=758268175413) |
+
+**Reference subtotal: CNY 125.00**
+
+> Note: These costs are for reference only. Actual procurement costs depend on purchase-time prices, shipping, and applicable taxes.
+
 ### DM-H65 Chassis Python SDK
 
 The repository includes an installable [DM-H65 two-wheel chassis Python SDK](hardware/robot_drivers/README.md) with SocketCAN communication, differential-drive control, CLI diagnostics, Jetson services, and a remote debugging WebUI. This integration is Python-only; no C++ implementation is included.
@@ -128,9 +162,8 @@ The repository includes an installable [DM-H65 two-wheel chassis Python SDK](har
 mobile-robot-full-stack-course/
 ├── hardware/             # Hardware-related files
 ├── docs/                 # Course documentation
-├── modules/              # Per-module course code
 ├── projects/             # Integrated projects
-├── robot_drivers/        # Mobile chassis Python drivers and WebUI
+├── hardware/             # Mobile chassis Python drivers and WebUI
 ├── assets/               # Images and videos
 ├── README.md
 ├── README_CN.md
