@@ -85,7 +85,7 @@ y_{k+1}&=y_k+v_k\sin\theta_k\Delta t,\\
 
 纯轮速推算中的航向误差会随路程转化为位置误差。仿真的脚轮转向和轮胎滑移也会造成这种现象，不能认为仿真编码器天然等于真实位姿。
 
-当前 [EKF 配置](../../../modules/m06_navigation/j501_navigation/config/ekf.yaml) 融合轮速前向速度、差速底盘零侧向速度约束和 IMU 的 Z 轴角速度。它不融合轮速累计位置、轮速累计航向或 IMU 绝对朝向。这样既保留独立的角速度观测，也避免同源测量重复计权。
+当前 [EKF 配置](../modules/j501_navigation/config/ekf.yaml) 融合轮速前向速度、差速底盘零侧向速度约束和 IMU 的 Z 轴角速度。它不融合轮速累计位置、轮速累计航向或 IMU 绝对朝向。这样既保留独立的角速度观测，也避免同源测量重复计权。
 
 EKF 的预测协方差和观测更新沿用 M3.4：
 
@@ -115,7 +115,7 @@ w_k^{(i)}\propto p(z_k\mid\overline{x}_k^{(i)},m)w_{k-1}^{(i)}.
 
 行为树节点每次执行返回 `SUCCESS`、`FAILURE` 或 `RUNNING`。Sequence 按顺序推进，Fallback 在失败时尝试替代行为，Recovery 节点在规定次数内组织恢复。它适合表达可以组合与复用的导航任务，不能简单理解成一个固定顺序的状态机。
 
-本课 [行为树](../../../modules/m06_navigation/j501_navigation/behavior_trees/navigate.xml) 的核心是：
+本课 [行为树](../modules/j501_navigation/behavior_trees/navigate.xml) 的核心是：
 
 ```xml
 <PipelineSequence name="NavigationWithReplanning">
@@ -146,7 +146,7 @@ w_k^{(i)}\propto p(z_k\mid\overline{x}_k^{(i)},m)w_{k-1}^{(i)}.
 | 建图 | 三维点云高度切片 → 二维 LaserScan → SLAM Toolbox |
 | 真实硬件 | J501、底盘、雷达与必要的深度相机；本课实车待开展 |
 
-![J501 底盘与多房间 Gazebo 场景](../../../modules/m06_navigation/j501_navigation/assets/gazboo.png)
+![J501 底盘与多房间 Gazebo 场景](../modules/j501_navigation/assets/gazboo.png)
 
 *图 6.1-2：课程实际 Gazebo 场景。墙、门洞和货架让起点到终点的直线不可通行，需要后续全局规划绕行。*
 
@@ -159,13 +159,13 @@ w_k^{(i)}\propto p(z_k\mid\overline{x}_k^{(i)},m)w_{k-1}^{(i)}.
 ### 6.1.7 课程目录与启动阶段
 
 ```text
-modules/m06_navigation/
+docs/M06-Localization-Navigation-and-Path-Planning/modules/
 ├── build.sh / setup.bash
-├── run_mapping.sh / run_navigation.sh
+├── run_mapping.sh / run_navigation.sh / record_bag.sh
 ├── j501_chassis_description/    # URDF、雷达、IMU、仿真桥接
 └── j501_navigation/
     ├── config/                 # EKF、SLAM、Nav2、检测参数
-    ├── launch/                 # 分阶段启动
+    ├── launch/                 # 实时分阶段启动与离线 replay
     ├── j501_navigation/        # 算法、ROS 客户端、可视化
     ├── behavior_trees/         # 导航与恢复行为树
     └── validation/             # 历次实验记录与失败案例
@@ -177,14 +177,16 @@ modules/m06_navigation/
 
 ## Part C. 实操：从实时激光到自主导航
 
+已有原始传感器 bag 时，可直接按 [录包页第 0 节](../ROSBAG_zh_CN.md) 将自己的 bag 目录传给 `ros2 bag play "$BAG"`，配合 `replay.launch.py mode:=mapping` 离线建图，无需再次启动 Gazebo 或执行 `survey`。下面 6.1.8～6.1.10 是重新在线采集的路径；离线地图保存命令见录包页第 5 节。随后可加载保存的地图，在实时仿真或实车上验证导航闭环。
+
 ### 6.1.8 编译与启动建图
 
 先结束其他同域仿真。在仓库根目录打开终端 A：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_mapping.sh
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_mapping.sh
 ```
 
 构建脚本优先使用现有依赖，缺失依赖时解包至仓库 `build/m06_nav2_deps/`，不修改系统安装。首次下载需要网络。仿真会打开 Gazebo 和 RViz；无窗口运行可加 `headless:=true rviz:=false`。
@@ -194,8 +196,8 @@ cd /home/darklee/mobile-robot-full-stack-course
 终端 B 加载同一工作空间并检查输入：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-source modules/m06_navigation/setup.bash
+# Run from your course repository root / 在课程仓库根目录执行
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 topic info /livox/lidar
 ros2 topic info /wheel/odometry
 ros2 topic info /imu/data
@@ -205,6 +207,17 @@ ros2 run tf2_ros tf2_echo odom base_footprint
 ```
 
 `tf2_echo` 为持续输出命令，确认坐标更新后 Ctrl+C 退出。每个后续命令终端都需要加载 `setup.bash`。
+
+### 录制建图 bag（巡航前必做）
+
+按 [统一录包实操](../ROSBAG_zh_CN.md) 检查输入与 QoS，在独立终端 C 执行：
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/mapping_sim_01/bag"
+```
+
+确认必需输入已订阅后，再在 B 执行下一节的 `survey`。实车使用 `real` 并启动 M3 驱动，不能直接运行本课仿真启动器。
 
 ### 6.1.9 巡航建图与回环
 
@@ -234,21 +247,29 @@ ros2 run j501_navigation save_map --output build/m06_maps/office
 
 保存工具从实时 `/map` 获取地图，并请求 SLAM 序列化。它不会把场景 YAML 重新栅格化冒充建图结果。地图存放在仓库 `build/m06_maps/`，需要长期共享时可复制到自选目录；不要在保存前停止 SLAM。
 
+保存完成后，先在 C 按 Ctrl+C 等待 recorder 退出，再执行 `ros2 bag info build/m06_sessions/mapping_sim_01/bag`，确认轮速、IMU、雷达、静态 TF 非空、时间覆盖巡航。参数、地图与位姿图按统一录包页留档后再重启仿真。
+
 ### 6.1.11 重启地图并重定位
 
 在 A 中按 Ctrl+C 完整结束建图，随后启动：
 
 ```bash
-./modules/m06_navigation/run_navigation.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh
 ```
 
 默认加载刚保存的 `build/m06_maps/office.yaml`。地图不存在时会给出提示，不自动退回预制地图。加载其他地图要显式指定绝对路径：
 
 ```bash
-./modules/m06_navigation/run_navigation.sh map:="$PWD/build/m06_maps/ekf/office.yaml"
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh map:="$PWD/build/m06_maps/ekf/office.yaml"
 ```
 
 上条命令只适用于本机已经保存了该 EKF 地图的情况。新克隆仓库应先完成本课建图，不能依赖其他机器的 `build/` 文件。
+
+在 C 重新启动录包，使用新的导航目录；确认输入后才在 B 开始重定位：
+
+```bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/navigation_sim_01/bag"
+```
 
 在 B 中提供近似初值并低速转动采集观测：
 
@@ -295,21 +316,23 @@ ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 
 输出 `build/m06_results/algorithm_view.png` 与 `.json`。图中的轨迹是定位估计；点云与检测框来自标明时间的一帧，不能理解为全程障碍物地图。
 
+导航结束、停车并保存效果图后，结束 C 的录包并检查 `navigation_sim_01/bag`。提交两份 bag 的检查结果和参数；用统一录包页的 `replay.launch.py` 可从建图原始输入重新运行 EKF、检测和 SLAM，无需 Gazebo。
+
 ## Part D. 结果分析与常见问题
 
 ### 6.1.13 如何阅读已有结果
 
-![纯轮速与轮速 IMU EKF 的地图比较](../../../modules/m06_navigation/j501_navigation/assets/mapping_drift_comparison.png)
+![纯轮速与轮速 IMU EKF 的地图比较](../modules/j501_navigation/assets/mapping_drift_comparison.png)
 
 *图 6.1-4：分别采集的纯轮速地图与 EKF 地图。旧实验出现明显斜墙；新实验改善了转弯时的状态先验。两图不是同一运行中的实时切换。*
 
-[对应记录](../../../modules/m06_navigation/j501_navigation/validation/ekf_mapping/environment.json) 中，占用栅格到场景表面的距离 95% 分位从约 0.400 m 降到 0.075 m。这是使用场景几何作离线评估的单向距离，不代表未知区域完整度或所有时刻的定位精度；场景几何没有进入 SLAM 或 EKF。
+[对应记录](../modules/j501_navigation/validation/ekf_mapping/environment.json) 中，占用栅格到场景表面的距离 95% 分位从约 0.400 m 降到 0.075 m。这是使用场景几何作离线评估的单向距离，不代表未知区域完整度或所有时刻的定位精度；场景几何没有进入 SLAM 或 EKF。
 
-![观测地图、导航轨迹与局部绕行](../../../modules/m06_navigation/j501_navigation/assets/lidar_workflow.png)
+![观测地图、导航轨迹与局部绕行](../modules/j501_navigation/assets/lidar_workflow.png)
 
 *图 6.1-5：此前一组已记录的激光建图、重定位与导航流程。不同实验版本的地图、参数与终点误差应按各自记录读取，不能拼接成一次实验结果。*
 
-本次 EKF 地图上的 [重定位记录](../../../modules/m06_navigation/j501_navigation/validation/ekf_mapping/relocalization.json) 和 [导航记录](../../../modules/m06_navigation/j501_navigation/validation/ekf_mapping/navigation.json) 分别保存成功状态、误差与离散足迹净空。零接触样本不等于连续时间安全证明，仿真通过也不代表实车已验收。
+本次 EKF 地图上的 [重定位记录](../modules/j501_navigation/validation/ekf_mapping/relocalization.json) 和 [导航记录](../modules/j501_navigation/validation/ekf_mapping/navigation.json) 分别保存成功状态、误差与离散足迹净空。零接触样本不等于连续时间安全证明，仿真通过也不代表实车已验收。
 
 ### 6.1.14 排错顺序
 

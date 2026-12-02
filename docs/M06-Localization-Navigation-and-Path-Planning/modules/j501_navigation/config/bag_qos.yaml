@@ -1,0 +1,26 @@
+# Shared record/play overrides. Keep the static transforms available to late joiners.
+/tf_static:
+  history: keep_last
+  depth: 100
+  reliability: reliable
+  durability: transient_local
+/map:
+  history: keep_last
+  depth: 1
+  reliability: reliable
+  durability: transient_local
+/localization_ready:
+  history: keep_last
+  depth: 1
+  reliability: reliable
+  durability: transient_local
+/planner_selector:
+  history: keep_last
+  depth: 1
+  reliability: reliable
+  durability: transient_local
+/controller_selector:
+  history: keep_last
+  depth: 1
+  reliability: reliable
+  durability: transient_local

@@ -106,7 +106,7 @@ $p$ 是期望成功概率，$`w`$ 是内点比例。这是理论估算，当前�
 
 墙体相互连接时可能成为一个大簇；遮挡或远处稀疏回波会将同一物体拆为多个簇。最少点数阈值只影响检测框，**不会将小点簇从碰撞观测中删除**：所有满足高度条件的非地面点仍进入局部障碍层。
 
-实际实现见 [纯算法](../../../modules/m06_navigation/j501_navigation/j501_navigation/lidar_algorithms.py) 与 [ROS 节点](../../../modules/m06_navigation/j501_navigation/j501_navigation/perception.py)。
+实际实现见 [纯算法](../modules/j501_navigation/j501_navigation/lidar_algorithms.py) 与 [ROS 节点](../modules/j501_navigation/j501_navigation/perception.py)。
 
 ### 6.3.6 从检测到局部控制的接口
 
@@ -126,24 +126,35 @@ $p$ 是期望成功概率，$`w`$ 是内点比例。这是理论估算，当前�
 
 ## Part B. 实操：显示检测并验证绕行
 
+已有点云 bag、只需重跑检测时，使用 [录包页第 0、5 节](../ROSBAG_zh_CN.md)：A 启动 `replay.launch.py mode:=perception lidar:=3d`，B 将 `BAG` 改为实际目录并按原始输入白名单播放。检测参数通过 `perception_params:=/absolute/path/lidar_perception.yaml` 单独传入；该离线流程的后续输入由 bag 固定，绕行效果仍按下面的实时实验验收。
+
 ### 6.3.7 启动完整流程
 
 新环境先完成 [6.1 的建图、保存与重定位](../6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)。如果本机已有已保存的 EKF 地图，可在终端 A 直接使用：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_navigation.sh \
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh \
   map:="$PWD/build/m06_maps/ekf/office.yaml" algorithm_view:=true
 ```
 
 该 `build/` 路径不是新克隆仓库必有的文件。使用自己在 6.1 保存的地图时，执行 `run_navigation.sh` 默认入口即可。
 
+先在终端 C 启动录制，确认输入后再执行 B 的重定位，以及后续障碍插入 / 移动和导航：
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/lidar_avoidance_01/bag"
+```
+
+原始点云、TF、扫描、检测框、检测 JSON 和代价地图都需要保留。按 [统一实操](../ROSBAG_zh_CN.md) 用 `replay.launch.py mode:=perception` 加原始输入白名单离线比较参数；不要同时回放旧 `/scan` 与旧检测输出。完成实时避障后停车、导出结果，再 Ctrl+C 结束录包并用 `ros2 bag info` 检查。
+
 终端 B：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-source modules/m06_navigation/setup.bash
+# Run from your course repository root / 在课程仓库根目录执行
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 run j501_navigation relocalize --pose 0 0 0
 ```
 
@@ -163,7 +174,7 @@ ros2 topic hz /perception/obstacles
 
 ```bash
 ros2 run j501_navigation lidar_perception --ros-args \
-  --params-file modules/m06_navigation/j501_navigation/config/lidar_perception.yaml
+  --params-file docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/config/lidar_perception.yaml
 ```
 
 参数文件的 `input_topic` 和 `base_frame` 必须与真实输入一致。它不支持未经适配的 Livox `CustomMsg`。
@@ -177,7 +188,7 @@ ros2 run j501_navigation navigate --planner astar --controller MPPI \
 
 建图世界没有锥桶，导航世界会在终点前重新加入它。这里“未知障碍”指建图时没有，并不意味着它一定在运动。
 
-![Gazebo 中的橙白锥桶](../../../modules/m06_navigation/j501_navigation/assets/arrival_cone.png)
+![Gazebo 中的橙白锥桶](../modules/j501_navigation/assets/arrival_cone.png)
 
 *图 6.3-2：锥桶有实际碰撞几何和雷达可见表面，不是只用于显示的标记。*
 
@@ -185,7 +196,7 @@ ros2 run j501_navigation navigate --planner astar --controller MPPI \
 
 ### 6.3.10 阅读并导出算法效果图
 
-![导航轨迹、聚类障碍物与三维框](../../../modules/m06_navigation/j501_navigation/assets/algorithm_view.png)
+![导航轨迹、聚类障碍物与三维框](../modules/j501_navigation/assets/algorithm_view.png)
 
 *图 6.3-3：真实仿真输出。左图为全程定位轨迹，中图放大绕行，右图为某一采集帧的激光点与三维框正交投影。没有将示意图当作算法检测结果。*
 
@@ -196,7 +207,7 @@ ros2 run j501_navigation navigate --planner astar --controller MPPI \
 
 RViz 的 `LiDAR detected boxes` 可显示全部原始点簇；默认紧凑框展示会过滤视觉上过大的墙体框，但不改变局部控制使用的障碍点。
 
-![RViz 中同时显示路径、轨迹、障碍点与检测框](../../../modules/m06_navigation/j501_navigation/assets/algorithm_view_rviz.png)
+![RViz 中同时显示路径、轨迹、障碍点与检测框](../modules/j501_navigation/assets/algorithm_view_rviz.png)
 
 *图 6.3-4：RViz 实际截图。导航结束后轨迹仍保留，便于复盘。*
 
@@ -209,12 +220,12 @@ ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 默认输出 `build/m06_results/algorithm_view.png` 和 `.json`。也可离线重绘仓库记录：
 
 ```bash
-/usr/bin/python3 modules/m06_navigation/j501_navigation/j501_navigation/plot_algorithm_view.py \
-  modules/m06_navigation/j501_navigation/validation/algorithm_view/snapshot.json \
+/usr/bin/python3 docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/j501_navigation/plot_algorithm_view.py \
+  docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/validation/algorithm_view/snapshot.json \
   --output build/m06_results/replot.png
 ```
 
-原始 [可视化记录](../../../modules/m06_navigation/j501_navigation/validation/algorithm_view/snapshot.json) 与 [导航结果](../../../modules/m06_navigation/j501_navigation/validation/algorithm_view/navigation.json) 可分别查看。静态图把全程轨迹和单帧障碍观测放在同一坐标系，已标明采集时间，不代表全程每个时刻都检测到了所有物体。
+原始 [可视化记录](../modules/j501_navigation/validation/algorithm_view/snapshot.json) 与 [导航结果](../modules/j501_navigation/validation/algorithm_view/navigation.json) 可分别查看。静态图把全程轨迹和单帧障碍观测放在同一坐标系，已标明采集时间，不代表全程每个时刻都检测到了所有物体。
 
 ### 6.3.11 增加移动物体：选做观测实验
 
@@ -354,4 +365,4 @@ VO 在速度空间排除碰撞候选；ORCA 在双方合作的假设下分担避
 - [PCL Planar Segmentation](https://pointclouds.org/documentation/tutorials/planar_segmentation.html)
 - [Nav2 Obstacle Layer](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle/)：在线文档为 Rolling，参数名称与类型以本仓库 Humble 配置及源码为准。
 - [ORCA 项目与论文入口](https://gamma-web.iacs.umd.edu/ORCA/)
-- [本课检测参数](../../../modules/m06_navigation/j501_navigation/config/lidar_perception.yaml)
+- [本课检测参数](../modules/j501_navigation/config/lidar_perception.yaml)

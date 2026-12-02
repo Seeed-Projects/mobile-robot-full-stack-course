@@ -2,7 +2,7 @@
 
 [中文](README_zh_CN.md) | [Course index](../../README.md)
 
-M3 supplies sensors and continuous odometry; M5 establishes maps; M6 uses them for navigation decisions. Follow **LiDAR mapping → saving → relocalization → global planning → obstacle detection/local avoidance → multi-robot foundations** with the course chassis simulation, then prepare for later J501 hardware work.
+M3 supplies sensors and continuous odometry; M5 establishes maps; M6 uses them for navigation decisions. Follow **start source → record rosbag → LiDAR mapping → saving → relocalization → global planning → obstacle detection/local avoidance → multi-robot foundations** with the course chassis simulation, then prepare for later J501 hardware work.
 
 ![Navigation architecture](images/navigation_architecture.png)
 
@@ -43,7 +43,7 @@ ROS 2 is not a physics simulator. The course uses Fortress and `ros_gz_bridge`; 
 
 ## Simulation Interface and What to Observe
 
-![J501 chassis, multi-room Gazebo world, and entity tree](../../modules/m06_navigation/j501_navigation/assets/gazboo.png)
+![J501 chassis, multi-room Gazebo world, and entity tree](modules/j501_navigation/assets/gazboo.png)
 
 *Figure M6-2: the actual Gazebo interface. The 3D viewport shows the chassis, walls, doorways, and shelves; the Entity Tree lists scene entities. This screenshot uses the navigation world. Mapping uses the same static layout without the cone added for later avoidance.*
 
@@ -57,6 +57,12 @@ After starting the workflow below, use these views together:
 
 Keep the Gazebo simulation running: pausing stops `/clock` and prevents mapping/navigation from progressing normally. Check that a visible object also produces the expected scan and costmap response in RViz. The 3D world itself is not the SLAM map.
 
+## Shared Prerequisite: Record First
+
+Follow the [rosbag lab](ROSBAG.md) for simulated and physical inputs: inspect sources, record before motion, inspect after stopping, then replay. Use separate mapping/navigation bags. The lab provides clock/QoS settings and separate raw-input and recorded-output replay commands. Historical figures and validation JSON do not include original bags; preserve them with future captures.
+
+**Already have a recorded bag?** Follow the [two-terminal commands in section 0](ROSBAG.md). A starts `replay.launch.py`; B sets `BAG="/your/data/path/bag"`, then runs `ros2 bag info "$BAG"` and `ros2 bag play "$BAG"` with the input allowlist. Supply the directory containing `metadata.yaml` and all data segments. `replay.launch.py` has no `bag:=` argument. Offline mapping/detection can use existing inputs directly; live navigation uses the resulting saved map.
+
 ## Main Workflow
 
 ![Mapping-to-navigation phases](images/mapping_workflow.png)
@@ -66,21 +72,44 @@ Keep the Gazebo simulation running: pausing stops `/clock` and prevents mapping/
 Terminal A:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_mapping.sh
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_mapping.sh
+```
+
+First start recording in a separate terminal C; wait for input subscriptions before surveying in B:
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/mapping_sim_01/bag"
 ```
 
 Terminal B:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-source modules/m06_navigation/setup.bash
+# Run from your course repository root / 在课程仓库根目录执行
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 run j501_navigation survey --output build/m06_results/survey.json
 ros2 run j501_navigation save_map --output build/m06_maps/office
 ```
 
-Stop mapping in A with Ctrl+C, then run `./modules/m06_navigation/run_navigation.sh`. In B:
+First Ctrl+C C to close/inspect the mapping bag, then stop A and start navigation:
+
+```bash
+# C
+ros2 bag info build/m06_sessions/mapping_sim_01/bag
+# A: Ctrl+C, then
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh
+```
+
+After navigation starts, record a new bag in C and confirm inputs before relocalization/navigation in B:
+
+```bash
+# C
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/navigation_sim_01/bag"
+```
+
+In B:
 
 ```bash
 ros2 run j501_navigation relocalize --pose 0 0 0
@@ -90,6 +119,8 @@ ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 ```
 
 See 6.1 for checks, frames, and troubleshooting. `build/m06_maps/` is local output; fresh clones must survey. An existing local EKF map can be selected with `map:="$PWD/build/m06_maps/ekf/office.yaml"`. Fixture goal `(4.5,2.7)` differs from measured-map `(9,5.7)`.
+
+After navigation, stop motion and export results, then Ctrl+C C and run `ros2 bag info build/m06_sessions/navigation_sim_01/bag`.
 
 ## Shared Interfaces
 
@@ -107,11 +138,11 @@ See 6.1 for checks, frames, and troubleshooting. `build/m06_maps/` is local outp
 
 ## Evidence and Remaining Work
 
-![Measured trajectory and LiDAR cluster output](../../modules/m06_navigation/j501_navigation/assets/algorithm_view.png)
+![Measured trajectory and LiDAR cluster output](modules/j501_navigation/assets/algorithm_view.png)
 
 *Figure M6-4: estimated trace plus one timestamped detection frame, with an orthographic 3D-cluster projection.*
 
-Programs, configurations, and independent records are in the [navigation package](../../modules/m06_navigation/j501_navigation/README.md) and [validation directory](../../modules/m06_navigation/j501_navigation/validation). Different scenarios/configuration versions must be assessed separately, not combined into a universal performance ranking.
+Programs, configurations, and independent records are in the [navigation package](modules/j501_navigation/README.md) and [validation directory](modules/j501_navigation/validation). Different scenarios/configuration versions must be assessed separately, not combined into a universal performance ranking.
 
 Pending: native MID-360/Fast-LIO adaptation, multi-frame tracking, two-second prediction, predictive control, online multi-robot coordination, and physical experiments. Lessons 6.3/6.4 provide theory/interfaces/exercises while leaving results pending.
 

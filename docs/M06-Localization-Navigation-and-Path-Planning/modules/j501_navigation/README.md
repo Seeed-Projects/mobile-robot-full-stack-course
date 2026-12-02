@@ -1,6 +1,6 @@
 # J501 Multi-Room Global Planning and Local Avoidance Lab
 
-[中文](README_zh_CN.md) | [6.2 Algorithms and tutorial](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.2_Global_and_Local_Path_Planning/README_en_US.md)
+[中文](README_zh_CN.md) | [6.2 Algorithms and tutorial](../../6.2_Global_and_Local_Path_Planning/README_en_US.md)
 
 ROS 2 Humble, Gazebo Fortress, and Nav2. [office.yaml](scenes/office.yaml) defines the world. Course navigation uses a map measured by live SLAM; scene-rasterized maps are algorithm fixtures only. Global planning handles mapped walls; local control uses LiDAR detections of new obstacles.
 
@@ -8,27 +8,49 @@ ROS 2 Humble, Gazebo Fortress, and Nav2. [office.yaml](scenes/office.yaml) defin
 
 Three native global planners (`A*`, Dijkstra, `Theta*`) and three local controllers (DWB, MPPI, RPP) are executable. Readable standalone global-search implementations supplement the Nav2 C++ plugins.
 
+## Record Before the Experiment
+
+Follow the [rosbag lab](../../ROSBAG.md) for simulation and hardware: start/check the source, record in a separate terminal, and confirm required input subscriptions before motion, surveying, relocalization, or navigation.
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/mapping_sim_01/bag"
+```
+
+Use `real` for hardware and a new directory for each restart, phase, or comparison. Stop motion/export results, Ctrl+C the recorder, then inspect with `ros2 bag info`. The navigation default uses 3D LiDAR; record the raw cloud along with the derived scan/detections. Offline recomputation uses `ros2 launch j501_navigation replay.launch.py`; see the shared lab.
+
 ## Course Workflow: Map, Relocalize, Then Plan
 
-See [6.1](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_en_US.md) for the full workflow and [6.3](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.3_Dynamic_Obstacle_Avoidance_and_Pedestrian_Prediction/README_en_US.md) for perception. The default regular-ray 3D sensor approximates MID-360 field of view, not Livox's native non-repetitive scan.
+For an existing bag, start with [bag-lab section 0](../../ROSBAG.md): pass the directory containing `metadata.yaml` and every data segment to `ros2 bag play "$BAG"`. `replay.launch.py` starts processing nodes that subscribe to playback topics; it has no bag-path argument. The lab provides complete commands with an explicit environment and actual path in each terminal.
+
+See [6.1](../../6.1_Nav2_Setup_and_Configuration/README_en_US.md) for the full workflow and [6.3](../../6.3_Dynamic_Obstacle_Avoidance_and_Pedestrian_Prediction/README_en_US.md) for perception. The default regular-ray 3D sensor approximates MID-360 field of view, not Livox's native non-repetitive scan.
 
 Terminal A, after stopping previous simulation:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_mapping.sh
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_mapping.sh
 ```
 
 Terminal B, survey manually chosen waypoints and save actual SLAM output:
 
 ```bash
-source modules/m06_navigation/setup.bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 run j501_navigation survey --output build/m06_results/survey.json
 ros2 run j501_navigation save_map --output build/m06_maps/office
 ```
 
-Stop mapping in terminal A with Ctrl+C, then run `./modules/m06_navigation/run_navigation.sh`. Terminal B:
+After saving, close/inspect C’s `mapping_sim_01/bag`, then Ctrl+C A and start navigation. Record a new `navigation_sim_01/bag` in C before relocalizing in B:
+
+```bash
+# A
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh
+# C
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/navigation_sim_01/bag"
+```
+
+Terminal B:
 
 ```bash
 ros2 run j501_navigation relocalize --pose 0 0 0
@@ -41,7 +63,7 @@ The map comes from `/scan → SLAM Toolbox`, not scene rasterization. A missing 
 The first-scan map goal is approximately `(9,5.7)`, versus `(4.5,2.7)` in the old fixture. The fixed-map exercises and historical records below explicitly use:
 
 ```bash
-./modules/m06_navigation/run_navigation.sh demo_map:=true lidar:=2d odometry_source:=wheel
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh demo_map:=true lidar:=2d odometry_source:=wheel
 ```
 
 ## Algorithm View: Trajectory and Detected Obstacles
@@ -55,20 +77,20 @@ This figure is rendered from actual simulation output. Left: saved map, initial 
 Start mapping and relocalize as described above. To use the existing EKF map, terminal A:
 
 ```bash
-./modules/m06_navigation/run_navigation.sh map:="$PWD/build/m06_maps/ekf/office.yaml"
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh map:="$PWD/build/m06_maps/ekf/office.yaml"
 ```
 
 Terminal B:
 
 ```bash
-source modules/m06_navigation/setup.bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 run j501_navigation relocalize --pose 0 0 0
 ros2 run j501_navigation navigate --controller MPPI --goal 9 5.7 0
 # Keep terminal A running; export PNG and re-plottable JSON after navigation
 ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 ```
 
-Default outputs are `build/m06_results/algorithm_view.png` and `.json`. Override with launch argument `view_output:=/absolute/path/result`. The plot selects a compact obstacle near the route and labels its acquisition time; the trajectory covers the full run, while points and boxes are a single detection snapshot. The [raw record](validation/algorithm_view/snapshot.json), [navigation result](validation/algorithm_view/navigation.json), and [RViz screenshot](assets/algorithm_view_rviz.png) are retained. Re-render offline with `python3 modules/m06_navigation/j501_navigation/j501_navigation/plot_algorithm_view.py <record.json> --output <figure.png>`.
+Default outputs are `build/m06_results/algorithm_view.png` and `.json`. Override with launch argument `view_output:=/absolute/path/result`. The plot selects a compact obstacle near the route and labels its acquisition time; the trajectory covers the full run, while points and boxes are a single detection snapshot. The [raw record](validation/algorithm_view/snapshot.json), [navigation result](validation/algorithm_view/navigation.json), and [RViz screenshot](assets/algorithm_view_rviz.png) are retained. Re-render offline with `python3 docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/j501_navigation/plot_algorithm_view.py <record.json> --output <figure.png>`.
 
 For an older launch, run `ros2 run j501_navigation algorithm_view --ros-args -p use_sim_time:=true` once; do not duplicate the node with the new launch. The visualizer reads map, localization TF, plan, and real detection output only. Simulator truth and scene object lists are excluded. The independent evaluation `/lab/actual_path` display is hidden by default to avoid confusion with the blue localization estimate.
 
@@ -103,7 +125,7 @@ The default world includes an orange and white `arrival_cone` at `(3.85, 1.5)`, 
 
 ![Orange and white arrival cone rendered in Gazebo](assets/arrival_cone.png)
 
-The cone exists in Gazebo but is excluded from `office.pgm`. For the historical 2D benchmark below, explicitly start terminal A with `./modules/m06_navigation/run_navigation.sh demo_map:=true lidar:=2d odometry_source:=wheel controller:=MPPI`, then execute in terminal B:
+The cone exists in Gazebo but is excluded from `office.pgm`. For the historical 2D benchmark below, explicitly start terminal A with `./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh demo_map:=true lidar:=2d odometry_source:=wheel controller:=MPPI`, then execute in terminal B:
 
 ```bash
 ros2 run j501_navigation navigate --planner astar --controller MPPI \
@@ -174,10 +196,10 @@ Use system Nav2, SLAM Toolbox, and SciPy when present. Otherwise `build.sh` down
 
 ```bash
 # Regenerate matching geometry and occupancy after scene edits
-/usr/bin/python3 modules/m06_navigation/j501_navigation/tools/generate_scene.py
+/usr/bin/python3 docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/tools/generate_scene.py
 # Restart after algorithm parameter edits
-./modules/m06_navigation/build.sh
-/usr/bin/python3 -m unittest discover -s modules/m06_navigation/j501_navigation/tests -v
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+/usr/bin/python3 -m unittest discover -s docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/tests -v
 ```
 
-See [6.2](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.2_Global_and_Local_Path_Planning/README_en_US.md) for principles, tutorials, tuning, and extensions, and [6.1](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_en_US.md) for maps, localization, and interfaces.
+See [6.2](../../6.2_Global_and_Local_Path_Planning/README_en_US.md) for principles, tutorials, tuning, and extensions, and [6.1](../../6.1_Nav2_Setup_and_Configuration/README_en_US.md) for maps, localization, and interfaces.

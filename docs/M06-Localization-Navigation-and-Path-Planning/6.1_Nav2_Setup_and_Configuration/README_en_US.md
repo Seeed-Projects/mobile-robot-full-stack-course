@@ -79,7 +79,7 @@ y_{k+1}=y_k+v_k\sin\theta_k\Delta t,\quad
 
 Heading error accumulates into position error. Simulated casters and wheel slip can corrupt encoder-only heading too.
 
-The [EKF configuration](../../../modules/m06_navigation/j501_navigation/config/ekf.yaml) fuses forward wheel velocity, zero lateral velocity, and IMU Z angular velocity. It excludes wheel-integrated position/yaw and absolute IMU orientation, avoiding duplicated source information and simulator-world heading initialization.
+The [EKF configuration](../modules/j501_navigation/config/ekf.yaml) fuses forward wheel velocity, zero lateral velocity, and IMU Z angular velocity. It excludes wheel-integrated position/yaw and absolute IMU orientation, avoiding duplicated source information and simulator-world heading initialization.
 
 ```math
 P_k^-=F_kP_{k-1}F_k^T+Q_k,\qquad
@@ -107,7 +107,7 @@ These teaching thresholds cannot exclude a wrong low-covariance solution in a sy
 
 Behavior-tree nodes return `SUCCESS`, `FAILURE`, or `RUNNING`. Sequences advance through children; fallbacks select alternatives; recovery nodes organize retries.
 
-The [course tree](../../../modules/m06_navigation/j501_navigation/behavior_trees/navigate.xml) selects planner/controller, periodically computes a path, and follows it. Its `RateController hz="0.5"` limits global replanning to 0.5 Hz, distinct from the 15 Hz controller. Launch replaces the XML template's default controller with the requested one. Recovery includes clearing costmaps, waiting, rotating, and backing up; recovery availability does not guarantee success.
+The [course tree](../modules/j501_navigation/behavior_trees/navigate.xml) selects planner/controller, periodically computes a path, and follows it. Its `RateController hz="0.5"` limits global replanning to 0.5 Hz, distinct from the 15 Hz controller. Launch replaces the XML template's default controller with the requested one. Recovery includes clearing costmaps, waiting, rotating, and backing up; recovery availability does not guarantee success.
 
 Lifecycle states include `unconfigured`, `inactive`, and `active`. Mapping starts no Nav2 navigation nodes. In navigation mode, unconfigured nodes may be deliberately waiting for relocalization.
 
@@ -125,7 +125,7 @@ Lifecycle states include `unconfigured`, `inactive`, and `active`. Mapping start
 | Range | Sensor 12 m maximum; processing ROI 10 m |
 | Mapping | 3D cloud height slice → LaserScan → SLAM Toolbox |
 
-![Actual Gazebo course world](../../../modules/m06_navigation/j501_navigation/assets/gazboo.png)
+![Actual Gazebo course world](../modules/j501_navigation/assets/gazboo.png)
 
 *Figure 6.1-2: walls, doorways, and shelves require a detour between start and goal.*
 
@@ -137,7 +137,7 @@ This lesson reuses the odometry and timing concepts from M5.1 and the mapping an
 
 ### 6.1.7 Files and Phases
 
-`modules/m06_navigation/` contains build/setup helpers, mapping/navigation launch helpers, the chassis description, and the navigation package. That package keeps configuration, algorithm clients, behavior trees, visualization, and validation records.
+`docs/M06-Localization-Navigation-and-Path-Planning/modules/` contains build/setup helpers, mapping/navigation launch helpers, the chassis description, and the navigation package. That package keeps configuration, algorithm clients, behavior trees, visualization, and validation records.
 
 ![Mapping and relocalization phase flow](../images/mapping_workflow.png)
 
@@ -145,14 +145,16 @@ This lesson reuses the odometry and timing concepts from M5.1 and the mapping an
 
 ## Part C. Executable Workflow
 
+With an existing raw-sensor bag, follow [section 0 of the bag lab](../ROSBAG.md): pass your bag directory to `ros2 bag play "$BAG"` and run `replay.launch.py mode:=mapping` for offline mapping. No Gazebo or `survey` is needed. Sections 6.1.8–6.1.10 below cover new online acquisition; bag-lab section 5 provides offline map-saving commands. Load the saved map afterward for live simulation/hardware navigation validation.
+
 ### 6.1.8 Build and Start Mapping
 
 Stop previous same-domain simulations. Terminal A:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_mapping.sh
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_mapping.sh
 ```
 
 Missing dependencies are downloaded/extracted into `build/m06_nav2_deps/` without changing system installation. Initial downloads require network access. Add `headless:=true rviz:=false` for server-only execution.
@@ -162,8 +164,8 @@ The mapping world omits the cone; navigation restores it as an obstacle absent f
 Terminal B:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-source modules/m06_navigation/setup.bash
+# Run from your course repository root / 在课程仓库根目录执行
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 topic info /livox/lidar
 ros2 topic info /wheel/odometry
 ros2 topic info /imu/data
@@ -173,6 +175,17 @@ ros2 run tf2_ros tf2_echo odom base_footprint
 ```
 
 Stop the continuous `tf2_echo` command with Ctrl+C after checking it. Source the workspace in every command terminal.
+
+### Record the Mapping Bag Before Surveying
+
+Follow the [recording lab](../ROSBAG.md) for input/QoS checks. In a separate terminal C run:
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/mapping_sim_01/bag"
+```
+
+Confirm required input subscriptions before running `survey` in B. For hardware choose `real` with the M3 drivers, rather than this simulation launcher.
 
 ### 6.1.9 Survey and Loop Closure
 
@@ -200,21 +213,29 @@ ros2 run j501_navigation save_map --output build/m06_maps/office
 
 The tool saves live `/map` and requests SLAM serialization; it does not rasterize scene YAML as a substitute for mapping. Copy `build/m06_maps/` outputs to a chosen persistent directory when sharing. Save before stopping SLAM.
 
+After saving, Ctrl+C C and wait for recorder exit, then run `ros2 bag info build/m06_sessions/mapping_sim_01/bag`. Check nonzero odometry/IMU/LiDAR/static-TF input counts and full survey coverage. Archive parameters, map, and pose graph before restarting simulation.
+
 ### 6.1.11 Restart and Relocalize
 
 Ctrl+C terminal A, then:
 
 ```bash
-./modules/m06_navigation/run_navigation.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh
 ```
 
 The default reads `build/m06_maps/office.yaml`; it does not silently replace a missing map. To use another existing measured map:
 
 ```bash
-./modules/m06_navigation/run_navigation.sh map:="$PWD/build/m06_maps/ekf/office.yaml"
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh map:="$PWD/build/m06_maps/ekf/office.yaml"
 ```
 
 That path exists only on machines where the EKF map was saved. A fresh clone should perform this lesson's mapping workflow.
+
+In C start a new navigation bag and confirm inputs before relocalizing in B:
+
+```bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/navigation_sim_01/bag"
+```
 
 In B:
 
@@ -257,21 +278,23 @@ ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 
 Outputs are `build/m06_results/algorithm_view.png` and `.json`. The trace is estimated localization; points/boxes are one timestamped detection frame.
 
+After navigation, stop motion, save the figure, then close/inspect C’s `navigation_sim_01/bag`. Submit both bag-info reports and settings. The shared lab’s `replay.launch.py` recomputes EKF, detection, and SLAM from raw mapping inputs without Gazebo.
+
 ## Part D. Results and Troubleshooting
 
 ### 6.1.13 Read the Evidence
 
-![Encoder-only and EKF measured maps](../../../modules/m06_navigation/j501_navigation/assets/mapping_drift_comparison.png)
+![Encoder-only and EKF measured maps](../modules/j501_navigation/assets/mapping_drift_comparison.png)
 
 *Figure 6.1-4: separate measured runs. EKF improved the turn prior and reduced slanted/duplicated walls.*
 
-The [EKF mapping record](../../../modules/m06_navigation/j501_navigation/validation/ekf_mapping/environment.json) reports p95 occupied-cell distance to known scene surfaces decreasing from about 0.400 m to 0.075 m. This offline, one-way metric does not measure unknown-area completeness or full-time pose accuracy. Scene geometry never feeds SLAM or EKF.
+The [EKF mapping record](../modules/j501_navigation/validation/ekf_mapping/environment.json) reports p95 occupied-cell distance to known scene surfaces decreasing from about 0.400 m to 0.075 m. This offline, one-way metric does not measure unknown-area completeness or full-time pose accuracy. Scene geometry never feeds SLAM or EKF.
 
-![Recorded mapping-to-navigation workflow](../../../modules/m06_navigation/j501_navigation/assets/lidar_workflow.png)
+![Recorded mapping-to-navigation workflow](../modules/j501_navigation/assets/lidar_workflow.png)
 
 *Figure 6.1-5: an earlier recorded pipeline run. Different map/configuration versions must retain their own measurements.*
 
-The [EKF relocalization](../../../modules/m06_navigation/j501_navigation/validation/ekf_mapping/relocalization.json) and [navigation](../../../modules/m06_navigation/j501_navigation/validation/ekf_mapping/navigation.json) records provide status, errors, and sampled clearance. Zero contact samples are not a continuous safety proof or hardware acceptance.
+The [EKF relocalization](../modules/j501_navigation/validation/ekf_mapping/relocalization.json) and [navigation](../modules/j501_navigation/validation/ekf_mapping/navigation.json) records provide status, errors, and sampled clearance. Zero contact samples are not a continuous safety proof or hardware acceptance.
 
 ### 6.1.14 Troubleshooting
 

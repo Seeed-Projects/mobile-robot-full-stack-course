@@ -82,7 +82,7 @@ KD-tree radius queries and connected expansion produce clusters. Baseline tolera
 
 Boxes align with `base_footprint` axes, so they may be rotated when displayed in `map`. Connected walls may merge; occlusion/sparse rays may split objects. The minimum cluster size affects boxes only: all accepted non-ground points still participate in obstacle marking.
 
-See [algorithms](../../../modules/m06_navigation/j501_navigation/j501_navigation/lidar_algorithms.py) and [ROS node](../../../modules/m06_navigation/j501_navigation/j501_navigation/perception.py).
+See [algorithms](../modules/j501_navigation/j501_navigation/lidar_algorithms.py) and [ROS node](../modules/j501_navigation/j501_navigation/perception.py).
 
 ### 6.3.6 Control Interfaces
 
@@ -102,24 +102,35 @@ Projection takes nearest points per ray and uses Inf for empty bins. Real non-re
 
 ## Part B. Executable Detection and Avoidance
 
+To recompute detection from an existing cloud bag, follow [bag-lab sections 0 and 5](../ROSBAG.md): A runs `replay.launch.py mode:=perception lidar:=3d`, while B sets `BAG` to the actual directory and plays the raw-input allowlist. Supply detection settings separately through `perception_params:=/absolute/path/lidar_perception.yaml`. Subsequent observations remain fixed by the bag; validate avoidance with the live experiment below.
+
 ### 6.3.7 Start and Relocalize
 
 First complete [6.1](../6.1_Nav2_Setup_and_Configuration/README_en_US.md). On a machine with an existing EKF map, terminal A:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_navigation.sh \
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh \
   map:="$PWD/build/m06_maps/ekf/office.yaml" algorithm_view:=true
 ```
 
 A fresh clone does not include that generated `build/` map. Use the default helper after saving your own 6.1 map.
 
+First record in C and confirm inputs before B’s relocalization, later obstacle insertion/motion, and navigation:
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/lidar_avoidance_01/bag"
+```
+
+Preserve raw clouds, TF, scans, boxes, detection JSON, and costmaps. Use the [shared lab](../ROSBAG.md) with `replay.launch.py mode:=perception` and its raw-input allowlist for parameter comparisons, excluding old scans/detections. After live avoidance, stop motion, export results, then close and inspect the bag with `ros2 bag info`.
+
 Terminal B:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-source modules/m06_navigation/setup.bash
+# Run from your course repository root / 在课程仓库根目录执行
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 run j501_navigation relocalize --pose 0 0 0
 ```
 
@@ -139,7 +150,7 @@ Only with an independently running compatible driver, start the detector alone:
 
 ```bash
 ros2 run j501_navigation lidar_perception --ros-args \
-  --params-file modules/m06_navigation/j501_navigation/config/lidar_perception.yaml
+  --params-file docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/config/lidar_perception.yaml
 ```
 
 Match topic/frame parameters. Unadapted Livox `CustomMsg` is unsupported.
@@ -153,7 +164,7 @@ ros2 run j501_navigation navigate --planner astar --controller MPPI \
 
 Mapping omitted the cone; navigation restores it. “Unmapped” does not mean moving.
 
-![Actual Gazebo cone](../../../modules/m06_navigation/j501_navigation/assets/arrival_cone.png)
+![Actual Gazebo cone](../modules/j501_navigation/assets/arrival_cone.png)
 
 *Figure 6.3-2: visible surfaces and collision geometry produce actual laser returns.*
 
@@ -161,7 +172,7 @@ Follow the causal chain: returns → non-ground points → boxes → local costs
 
 ### 6.3.10 Read and Export the Algorithm View
 
-![Navigation and actual cluster detections](../../../modules/m06_navigation/j501_navigation/assets/algorithm_view.png)
+![Navigation and actual cluster detections](../modules/j501_navigation/assets/algorithm_view.png)
 
 *Figure 6.3-3: recorded simulation output. Full estimated trace, local detour, and one timestamped cluster frame with 3D box projection.*
 
@@ -172,7 +183,7 @@ Follow the causal chain: returns → non-ground points → boxes → local costs
 
 Enable `LiDAR detected boxes` for all raw clusters, including large wall groups. Display filtering does not change collision observations.
 
-![Actual RViz view](../../../modules/m06_navigation/j501_navigation/assets/algorithm_view_rviz.png)
+![Actual RViz view](../modules/j501_navigation/assets/algorithm_view_rviz.png)
 
 *Figure 6.3-4: the trace persists after navigation.*
 
@@ -185,12 +196,12 @@ ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 Outputs: `build/m06_results/algorithm_view.png` and `.json`. Replot the supplied record offline:
 
 ```bash
-/usr/bin/python3 modules/m06_navigation/j501_navigation/j501_navigation/plot_algorithm_view.py \
-  modules/m06_navigation/j501_navigation/validation/algorithm_view/snapshot.json \
+/usr/bin/python3 docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/j501_navigation/plot_algorithm_view.py \
+  docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/validation/algorithm_view/snapshot.json \
   --output build/m06_results/replot.png
 ```
 
-See [snapshot](../../../modules/m06_navigation/j501_navigation/validation/algorithm_view/snapshot.json) and [navigation outcome](../../../modules/m06_navigation/j501_navigation/validation/algorithm_view/navigation.json). A full-run trace overlaid with one frame is not a cumulative detection map.
+See [snapshot](../modules/j501_navigation/validation/algorithm_view/snapshot.json) and [navigation outcome](../modules/j501_navigation/validation/algorithm_view/navigation.json). A full-run trace overlaid with one frame is not a cumulative detection map.
 
 ### 6.3.11 Optional Moving-Object Observation
 
@@ -303,4 +314,4 @@ Hardware extrinsics, point format, terrain samples, throughput/latency, cart/ped
 - [PCL plane segmentation](https://pointclouds.org/documentation/tutorials/planar_segmentation.html)
 - [Nav2 obstacle layer](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle/): the online page targets Rolling; use this repository’s Humble configuration and source for parameter names and types.
 - [ORCA](https://gamma-web.iacs.umd.edu/ORCA/)
-- [Detector configuration](../../../modules/m06_navigation/j501_navigation/config/lidar_perception.yaml)
+- [Detector configuration](../modules/j501_navigation/config/lidar_perception.yaml)

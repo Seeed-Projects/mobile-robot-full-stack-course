@@ -2,7 +2,7 @@
 
 [English](README.md) | [返回课程目录](../../README_CN.md)
 
-M3 提供雷达、IMU 与连续里程计，M5 建立环境地图，M6 则利用这些结果做导航决策。本模块沿着 **激光建图 → 保存地图 → 重定位 → 全局规划 → 激光障碍检测与局部避障 → 多机协同基础** 展开，以课程 J501 底盘仿真为主线，保留后续实车迁移位置。
+M3 提供雷达、IMU 与连续里程计，M5 建立环境地图，M6 则利用这些结果做导航决策。本模块沿着 **启动数据源 → 录制 rosbag → 激光建图 → 保存地图 → 重定位 → 全局规划 → 激光障碍检测与局部避障 → 多机协同基础** 展开，以课程 J501 底盘仿真为主线，保留后续实车迁移位置。
 
 ![M6 导航系统架构](images/navigation_architecture.png)
 
@@ -43,7 +43,7 @@ ROS 2 不内置物理仿真器。当前源码使用 Fortress 与 `ros_gz_bridge`
 
 ## 仿真界面与观察方法
 
-![Gazebo 中的 J501 底盘、多房间场景与实体树](../../modules/m06_navigation/j501_navigation/assets/gazboo.png)
+![Gazebo 中的 J501 底盘、多房间场景与实体树](modules/j501_navigation/assets/gazboo.png)
 
 *图 M6-2：实际 Gazebo 界面。三维视窗显示底盘、墙体、门洞与货架，右侧 Entity Tree 列出场景实体。本图来自导航世界；建图世界使用相同静态布局，但不放置后续用于避障的锥桶。*
 
@@ -57,6 +57,12 @@ ROS 2 不内置物理仿真器。当前源码使用 Fortress 与 `ros_gz_bridge`
 
 保持 Gazebo 的仿真处于运行状态；暂停时 `/clock` 不推进，建图和导航也无法正常继续。Gazebo 中能看到物体，还需在 RViz 中确认雷达观测与代价地图是否响应；三维场景本身不是 SLAM 生成的地图。
 
+## 统一前置：先录包
+
+仿真和实车都按 [rosbag 实操](ROSBAG_zh_CN.md) 执行输入检查、运动前录制、停车后检查和离线回放。建图与导航各用独立 bag；`/clock`、QoS、原始输入重算与输出回放的命令集中在该页。历史图片和验证 JSON 未随附原始 bag，后续采集须一起留档。
+
+**已有录制好的 bag**：按 [录包页第 0 节的两个终端命令](ROSBAG_zh_CN.md) 操作。A 启动 `replay.launch.py`，B 设置 `BAG="/你的数据路径/bag"`，再执行 `ros2 bag info "$BAG"` 和带输入话题白名单的 `ros2 bag play "$BAG"`。传入包含 `metadata.yaml` 与所有数据分片的目录；`replay.launch.py` 没有 `bag:=` 参数。离线建图 / 检测可直接使用已有输入，实时导航则使用建图后保存的地图。
+
 ## 主线操作顺序
 
 ![建图到导航的阶段切换](images/mapping_workflow.png)
@@ -66,21 +72,44 @@ ROS 2 不内置物理仿真器。当前源码使用 Fortress 与 `ros_gz_bridge`
 终端 A：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_mapping.sh
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_mapping.sh
+```
+
+先在独立终端 C 启动录包，确认订阅建立后再执行 B 的巡航：
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/mapping_sim_01/bag"
 ```
 
 终端 B：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-source modules/m06_navigation/setup.bash
+# Run from your course repository root / 在课程仓库根目录执行
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 run j501_navigation survey --output build/m06_results/survey.json
 ros2 run j501_navigation save_map --output build/m06_maps/office
 ```
 
-在 A 中 Ctrl+C 结束建图，再运行 `./modules/m06_navigation/run_navigation.sh`。B 中执行：
+先在 C 按 Ctrl+C 结束建图录包并检查，再停止 A 并启动导航：
+
+```bash
+# C
+ros2 bag info build/m06_sessions/mapping_sim_01/bag
+# A: Ctrl+C, then
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh
+```
+
+导航启动后，先在 C 开新 bag，确认输入，再在 B 执行重定位和导航：
+
+```bash
+# C
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/navigation_sim_01/bag"
+```
+
+B 中执行：
 
 ```bash
 ros2 run j501_navigation relocalize --pose 0 0 0
@@ -90,6 +119,8 @@ ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 ```
 
 详细输入检查、坐标关系和排错见 6.1。`build/m06_maps/` 是本机生成物，新克隆仓库应重新采集；本机已有 EKF 地图时可显式指定 `map:="$PWD/build/m06_maps/ekf/office.yaml"`。预制地图基准的目标约为 `(4.5,2.7)`，不应与自建地图的 `(9,5.7)` 混用。
+
+导航结束后停车、导出结果，再在 C 按 Ctrl+C 结束录包，并执行 `ros2 bag info build/m06_sessions/navigation_sim_01/bag`。
 
 ## 共用接口
 
@@ -107,11 +138,11 @@ ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 
 ## 效果图与已完成范围
 
-![轨迹、激光点与聚类检测框](../../modules/m06_navigation/j501_navigation/assets/algorithm_view.png)
+![轨迹、激光点与聚类检测框](modules/j501_navigation/assets/algorithm_view.png)
 
 *图 M6-4：真实仿真记录生成的算法效果图。蓝线是定位估计，检测点和框来自注明时间的单帧；右图是三维点簇正交投影。*
 
-已有建图、重定位、规划、局部绕行、检测及失败案例可从 [导航实验包](../../modules/m06_navigation/j501_navigation/README_zh_CN.md) 和 [验证目录](../../modules/m06_navigation/j501_navigation/validation) 查看。它们使用不同场景和参数版本，应按记录分别解释，不能拼成统一性能排名。
+已有建图、重定位、规划、局部绕行、检测及失败案例可从 [导航实验包](modules/j501_navigation/README_zh_CN.md) 和 [验证目录](modules/j501_navigation/validation) 查看。它们使用不同场景和参数版本，应按记录分别解释，不能拼成统一性能排名。
 
 尚未完成的部分：真实 MID-360 非重复扫描 / Fast-LIO 适配、多帧跟踪与两秒预测、预测控制、多机器人在线协调和实车实验。6.3 / 6.4 已提供这些部分的理论、接口设计与练习，结果保持待补。
 

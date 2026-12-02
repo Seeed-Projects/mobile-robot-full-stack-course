@@ -86,7 +86,7 @@ g(s')\leftarrow g(parent(s))+\|parent(s)-s'\|.
 
 这使路径可以采用任意角方向，减少沿栅格折线行进的情况，但基本 Theta\* 不保证获得连续空间的精确最短路径。视线检测必须检查沿途栅格与角点，防止从对角接触的障碍之间穿过去。
 
-课程 [独立搜索源码](../../../modules/m06_navigation/j501_navigation/j501_navigation/grid_search.py) 包含 Dijkstra、A\*、Theta\*、障碍膨胀及禁止对角穿角的检查；真实导航则调用 Nav2 的 C++ 插件。
+课程 [独立搜索源码](../modules/j501_navigation/j501_navigation/grid_search.py) 包含 Dijkstra、A\*、Theta\*、障碍膨胀及禁止对角穿角的检查；真实导航则调用 Nav2 的 C++ 插件。
 
 ### 6.2.5 Hybrid A\* 与运动学约束
 
@@ -175,22 +175,31 @@ r_{inscribed}\lt d\le r_{inflation}.
 先结束 6.1 的仿真。终端 A：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_navigation.sh \
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh \
   demo_map:=true lidar:=2d odometry_source:=wheel
 ```
 
 该模式显式加载预制地图并提供初始定位，用于复验旧算法记录。它不代表重新完成建图或未知位置重定位。终端 B：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-source modules/m06_navigation/setup.bash
+# Run from your course repository root / 在课程仓库根目录执行
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ```
 
-![多房间算法场景与目标点](../../../modules/m06_navigation/j501_navigation/assets/office_map.png)
+![多房间算法场景与目标点](../modules/j501_navigation/assets/office_map.png)
 
 *图 6.2-3：约 12.4 × 10.4 m、分辨率 0.05 m 的场景。橙色标记只是帮助说明未写入地图的实验障碍，不是占用地图已知格。*
+
+在发送规划或运动命令前，终端 C 加载相同环境并开始本轮录制：
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/planning_mppi_01/bag"
+```
+
+按 [录包与回放说明](../ROSBAG_zh_CN.md) 保存地图、初始位姿、运行参数及路径 JSON。每次重启场景或更换控制器都结束旧 bag 并换新目录。静态 `grid_plan` 不启动 ROS 数据源，无需空录包；离线控制输出不能替代实时闭环验收。
 
 ### 6.2.11 比较真实 Nav2 全局规划器
 
@@ -212,7 +221,7 @@ ros2 run j501_navigation benchmark --trials 3
 | Dijkstra | 同上，`use_astar=false` |
 | Theta\* | `nav2_theta_star_planner/ThetaStarPlanner` |
 
-[历史记录](../../../modules/m06_navigation/j501_navigation/validation/nav2_global_planners.json) 中各规划器运行 3 次，路径长度约为 A\* 12.709 m、Dijkstra 12.584 m、Theta\* 12.373 m。这个结论只适用于该地图和代价设置，不能推成算法在所有场景中的排名。
+[历史记录](../modules/j501_navigation/validation/nav2_global_planners.json) 中各规划器运行 3 次，路径长度约为 A\* 12.709 m、Dijkstra 12.584 m、Theta\* 12.373 m。这个结论只适用于该地图和代价设置，不能推成算法在所有场景中的排名。
 
 ### 6.2.12 阅读并运行独立教学实现
 
@@ -256,17 +265,17 @@ ros2 run j501_navigation obstacle --remove
 
 `FollowPath` 直接跟踪固定参考，不调用全局重规划。`--obstacle` 只给独立评估器提供几何信息，检测与控制仍依靠雷达。观察局部代价地图增加障碍、全局地图保持静态、实际轨迹偏离原参考后回到目标。
 
-![真实全局路线与 MPPI 局部绕行轨迹](../../../modules/m06_navigation/j501_navigation/assets/planning_results.png)
+![真实全局路线与 MPPI 局部绕行轨迹](../modules/j501_navigation/assets/planning_results.png)
 
 *图 6.2-4：真实 Nav2 全局规划结果与另一次固定路径局部避障实验。左右图不是同一个任务，不能比较控制器速度。*
 
-[该局部实验记录](../../../modules/m06_navigation/j501_navigation/validation/local_mppi_obstacle.json) 中，Action 成功，实际路径约 2.596 m，最小采样足迹净空约 0.148 m。障碍位置的局部代价峰值为 99，全局对应点为 0。该处没有建图后新增的锥桶，不应与终点锥桶实验混写。
+[该局部实验记录](../modules/j501_navigation/validation/local_mppi_obstacle.json) 中，Action 成功，实际路径约 2.596 m，最小采样足迹净空约 0.148 m。障碍位置的局部代价峰值为 99，全局对应点为 0。该处没有建图后新增的锥桶，不应与终点锥桶实验混写。
 
 ## Part C. 调参与结果分析
 
 ### 6.2.15 一次只改一类因素
 
-实际参数位于 [nav2_params.yaml](../../../modules/m06_navigation/j501_navigation/config/nav2_params.yaml)。修改源码配置后重新启动；由 launch 生成的 `/tmp` 参数文件是运行产物，不应把它当作永久配置编辑。
+实际参数位于 [nav2_params.yaml](../modules/j501_navigation/config/nav2_params.yaml)。修改源码配置后重新启动；由 launch 生成的 `/tmp` 参数文件是运行产物，不应把它当作永久配置编辑。
 
 | 变量 | 建议观察 | 可能的代价 |
 | --- | --- | --- |
@@ -303,9 +312,9 @@ d_{min}=\min_{k,j}\mathrm{dist}\bigl(\mathcal F(x_k,y_k,\theta_k),\mathcal O_j\b
 
 | 已记录案例 | 说明 |
 | --- | --- |
-| [MPPI 对称障碍前停滞](../../../modules/m06_navigation/j501_navigation/validation/failures/mppi_initial_symmetric.json) | 局部极小与采样 / 时域有关，停车不等于绕行 |
-| [DWB 终点容差不一致](../../../modules/m06_navigation/j501_navigation/validation/failures/dwb_tolerance_timeout.json) | 内外到达条件不一致导致超时 |
-| [DWB 在锥桶场景前段转角停滞](../../../modules/m06_navigation/j501_navigation/validation/failures/dwb_arrival_cone_stagnation.json) | 尚未到达锥桶便无法推进，不能把失败归因于锥桶检测 |
+| [MPPI 对称障碍前停滞](../modules/j501_navigation/validation/failures/mppi_initial_symmetric.json) | 局部极小与采样 / 时域有关，停车不等于绕行 |
+| [DWB 终点容差不一致](../modules/j501_navigation/validation/failures/dwb_tolerance_timeout.json) | 内外到达条件不一致导致超时 |
+| [DWB 在锥桶场景前段转角停滞](../modules/j501_navigation/validation/failures/dwb_arrival_cone_stagnation.json) | 尚未到达锥桶便无法推进，不能把失败归因于锥桶检测 |
 
 练习：选择一个案例，写出触发条件、观测证据、可能原因、只改一个因素的验证方法。不要用“算法不好”替代可检验解释。
 

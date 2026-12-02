@@ -1,6 +1,6 @@
 # J501 多房间全局规划与局部避障实验
 
-[English](README.md) | [6.2 算法原理与教程](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.2_Global_and_Local_Path_Planning/README_zh_CN.md)
+[English](README.md) | [6.2 算法原理与教程](../../6.2_Global_and_Local_Path_Planning/README_zh_CN.md)
 
 ROS 2 Humble + Gazebo Fortress + Nav2。世界来自 [office.yaml](scenes/office.yaml)，课程导航地图由实时 SLAM 采集生成；同源栅格化地图仅作算法基准。全局规划绕过已建图墙体，局部控制使用激光检测处理新障碍。
 
@@ -8,27 +8,49 @@ ROS 2 Humble + Gazebo Fortress + Nav2。世界来自 [office.yaml](scenes/office
 
 提供三种全局规划器（`A*`、Dijkstra、`Theta*`）与三种局部控制器（DWB、MPPI、RPP）。程序使用真实 Nav2 C++ 插件，另外提供可独立运行的三种全局搜索教学实现。
 
+## 先录制，再开始实验
+
+仿真与实车统一遵循 [rosbag 实操](../../ROSBAG_zh_CN.md)：启动并检查数据源，在独立终端运行下面命令，确认必需输入已订阅后再执行本文的运动、巡航、重定位或导航。
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/mapping_sim_01/bag"
+```
+
+实车改用 `real`；每次重启、阶段切换或算法对照换新目录。停车并保存结果后 Ctrl+C 结束录包，用 `ros2 bag info` 验收。导航主线默认使用三维雷达，应同时保留原始点云与派生扫描 / 检测。离线重算入口为 `ros2 launch j501_navigation replay.launch.py`，详见统一实操。
+
 ## 课程主线：先建图，再重定位与规划
 
-完整教程见 [6.1](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)，检测原理见 [6.3](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.3_Dynamic_Obstacle_Avoidance_and_Pedestrian_Prediction/README_zh_CN.md)。默认三维传感器近似 MID-360 视场，使用规则射线，非 Livox 原生非重复扫描。
+已有 bag 时，先看 [录包页第 0 节](../../ROSBAG_zh_CN.md)：将包含 `metadata.yaml` 和全部数据分片的目录传给 `ros2 bag play "$BAG"`。`replay.launch.py` 启动算法，通过话题接收回放输入，不接受 bag 路径参数。该页给出每个终端独立设置环境和实际路径的完整命令。
+
+完整教程见 [6.1](../../6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)，检测原理见 [6.3](../../6.3_Dynamic_Obstacle_Avoidance_and_Pedestrian_Prediction/README_zh_CN.md)。默认三维传感器近似 MID-360 视场，使用规则射线，非 Livox 原生非重复扫描。
 
 终端 A，结束旧仿真后：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_mapping.sh
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_mapping.sh
 ```
 
 终端 B，沿人工指定路点采集雷达并保存实际 SLAM 地图：
 
 ```bash
-source modules/m06_navigation/setup.bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 run j501_navigation survey --output build/m06_results/survey.json
 ros2 run j501_navigation save_map --output build/m06_maps/office
 ```
 
-在终端 A Ctrl+C 结束建图，然后 `./modules/m06_navigation/run_navigation.sh`。终端 B：
+保存后先在 C 结束录包并检查 `mapping_sim_01/bag`，再在 A 用 Ctrl+C 结束建图，然后启动导航。C 中重新录制 `navigation_sim_01/bag`，确认输入后才在 B 重定位：
+
+```bash
+# A
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh
+# C
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/navigation_sim_01/bag"
+```
+
+终端 B：
 
 ```bash
 ros2 run j501_navigation relocalize --pose 0 0 0
@@ -41,7 +63,7 @@ ros2 run j501_navigation navigate --controller MPPI --goal 9 5.7 0
 SLAM 首帧地图的目标约为 `(9,5.7)`，原预制地图目标为 `(4.5,2.7)`，两者不可混用。以下固定地图算法实验与旧记录使用显式基准模式：
 
 ```bash
-./modules/m06_navigation/run_navigation.sh demo_map:=true lidar:=2d odometry_source:=wheel
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh demo_map:=true lidar:=2d odometry_source:=wheel
 ```
 
 ## 算法效果图：轨迹与聚类障碍物
@@ -55,20 +77,20 @@ SLAM 首帧地图的目标约为 `(9,5.7)`，原预制地图目标为 `(4.5,2.7)
 先按前面的建图、重定位流程启动仿真并完成一段导航。使用已有 EKF 地图时，终端 A 可以运行：
 
 ```bash
-./modules/m06_navigation/run_navigation.sh map:="$PWD/build/m06_maps/ekf/office.yaml"
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh map:="$PWD/build/m06_maps/ekf/office.yaml"
 ```
 
 终端 B：
 
 ```bash
-source modules/m06_navigation/setup.bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ros2 run j501_navigation relocalize --pose 0 0 0
 ros2 run j501_navigation navigate --controller MPPI --goal 9 5.7 0
 # 导航结束后，保留终端 A，保存 PNG 效果图和可复绘 JSON
 ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 ```
 
-默认输出 `build/m06_results/algorithm_view.png` 与 `.json`，可以在 launch 时通过 `view_output:=/absolute/path/result` 修改。静态图会自动选取路径附近的一个紧凑障碍点簇帧，并标出采集时间；轨迹覆盖整段记录，不能把图上的单帧点云误读成全程障碍物地图。本次 [原始记录](validation/algorithm_view/snapshot.json)、[导航结果](validation/algorithm_view/navigation.json)与 [RViz 截图](assets/algorithm_view_rviz.png)已保留；用 `python3 modules/m06_navigation/j501_navigation/j501_navigation/plot_algorithm_view.py <记录.json> --output <图片.png>` 可以离线复绘。
+默认输出 `build/m06_results/algorithm_view.png` 与 `.json`，可以在 launch 时通过 `view_output:=/absolute/path/result` 修改。静态图会自动选取路径附近的一个紧凑障碍点簇帧，并标出采集时间；轨迹覆盖整段记录，不能把图上的单帧点云误读成全程障碍物地图。本次 [原始记录](validation/algorithm_view/snapshot.json)、[导航结果](validation/algorithm_view/navigation.json)与 [RViz 截图](assets/algorithm_view_rviz.png)已保留；用 `python3 docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/j501_navigation/plot_algorithm_view.py <记录.json> --output <图片.png>` 可以离线复绘。
 
 若使用旧 launch，可额外执行一次 `ros2 run j501_navigation algorithm_view --ros-args -p use_sim_time:=true`；新版已自动启动时不要重复运行。可视化节点只读取地图、定位 TF、规划路径和真实检测输出，不订阅仿真真值或场景障碍列表。用于独立误差评估的 `/lab/actual_path` 默认隐藏，避免与蓝色定位轨迹混淆。
 
@@ -103,7 +125,7 @@ ros2 service call /algorithm_view/save std_srvs/srv/Trigger '{}'
 
 ![Gazebo 中终点前的橙白锥桶](assets/arrival_cone.png)
 
-锥桶只加入 Gazebo，不写入 `office.pgm`。以下复验旧二维基准，终端 A 显式选择 `./modules/m06_navigation/run_navigation.sh demo_map:=true lidar:=2d odometry_source:=wheel controller:=MPPI`，终端 B 执行：
+锥桶只加入 Gazebo，不写入 `office.pgm`。以下复验旧二维基准，终端 A 显式选择 `./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh demo_map:=true lidar:=2d odometry_source:=wheel controller:=MPPI`，终端 B 执行：
 
 ```bash
 ros2 run j501_navigation navigate --planner astar --controller MPPI \
@@ -174,10 +196,10 @@ RViz2 中绿色为 `/plan`；橙色 `/local_plan` 主要用于 DWB；蓝色 `/la
 
 ```bash
 # 修改场景后同时更新 Gazebo 世界与占用地图
-/usr/bin/python3 modules/m06_navigation/j501_navigation/tools/generate_scene.py
+/usr/bin/python3 docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/tools/generate_scene.py
 # 修改算法参数后重新启动仿真；参数已随源码保存
-./modules/m06_navigation/build.sh
-/usr/bin/python3 -m unittest discover -s modules/m06_navigation/j501_navigation/tests -v
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+/usr/bin/python3 -m unittest discover -s docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/tests -v
 ```
 
-完整原理、教程、调参说明与扩展边界见 [6.2](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.2_Global_and_Local_Path_Planning/README_zh_CN.md)。地图定位与接口基础见 [6.1](../../../docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)。
+完整原理、教程、调参说明与扩展边界见 [6.2](../../6.2_Global_and_Local_Path_Planning/README_zh_CN.md)。地图定位与接口基础见 [6.1](../../6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)。

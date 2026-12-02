@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="M6 | Record first, then replay">
+    <mxGraphModel pageWidth="1240" pageHeight="590">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e0" value="" source="s" target="r" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#65758a;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="before motion" source="r" target="e" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#65758a;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" source="e" target="i" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#65758a;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="raw input allowlist" source="i" target="a" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#65758a;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="output allowlist" source="i" target="v" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#65758a;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1050" y="510" />
+              <mxPoint x="620" y="510" />
+              <mxPoint x="195" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s" value="Start + check source&#10;LiDAR / wheel / IMU / TF" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7effa;strokeColor=#4674a5;fontSize=16;fontColor=#203247;">
+          <mxGeometry x="40" y="140" width="250" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="r" value="Start recorder&#10;sim: /clock | real: system time" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7effa;strokeColor=#4674a5;fontSize=16;fontColor=#203247;">
+          <mxGeometry x="440" y="140" width="310" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e" value="Run experiment&#10;survey / localize / navigate" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7effa;strokeColor=#4674a5;fontSize=16;fontColor=#203247;">
+          <mxGeometry x="910" y="140" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v" value="Inspect original outputs&#10;recorded TF / maps / paths" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7effa;strokeColor=#4674a5;fontSize=16;fontColor=#203247;">
+          <mxGeometry x="40" y="370" width="310" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="a" value="Recompute from inputs&#10;new EKF / detection / SLAM" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7effa;strokeColor=#4674a5;fontSize=16;fontColor=#203247;">
+          <mxGeometry x="440" y="370" width="310" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="i" value="Stop + inspect bag&#10;metadata / counts / settings" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7effa;strokeColor=#4674a5;fontSize=16;fontColor=#203247;">
+          <mxGeometry x="910" y="370" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="text-24" value="M6 | Record first, then replay" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=18;">
+          <mxGeometry x="34" y="24" width="1170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="text-65" value="Simulation and hardware share the same acquisition contract" parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=18;">
+          <mxGeometry x="34" y="65" width="1170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="text-554" value="Replay uses one clock. New controller behavior must be tested in a live feedback loop." parent="1" vertex="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=18;">
+          <mxGeometry x="34" y="554" width="1170" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -70,7 +70,7 @@ def active(node, name, timeout=60):
             raise RuntimeError(
                 'Current mode is mapping (SLAM Toolbox); AMCL and Nav2 are not running. '
                 '1) Save: ros2 run j501_navigation save_map --output build/m06_maps/office . '
-                '2) Ctrl+C the mapping launch, then ./modules/m06_navigation/run_navigation.sh . '
+                '2) Ctrl+C the mapping launch, then ./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh . '
                 '3) ros2 run j501_navigation relocalize --pose 0 0 0 . '
                 '4) Retry navigation after relocalization succeeds. Do not run mapping and navigation together.')
         rclpy.spin_once(node, timeout_sec=0.1)

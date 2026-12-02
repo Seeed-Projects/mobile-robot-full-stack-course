@@ -78,6 +78,16 @@ def diagram(name, title, subtitle, nodes, edges, note, width=1240, height=590):
 
 
 def main():
+    diagram('bag_workflow','M6 | Record first, then replay','Simulation and hardware share the same acquisition contract',[
+        ('s',['Start + check source','LiDAR / wheel / IMU / TF'],40,140,250,90,'blue'),
+        ('r',['Start recorder','sim: /clock | real: system time'],440,140,310,90,'blue'),
+        ('e',['Run experiment','survey / localize / navigate'],910,140,280,90,'blue'),
+        ('v',['Inspect original outputs','recorded TF / maps / paths'],40,370,310,90,'blue'),
+        ('a',['Recompute from inputs','new EKF / detection / SLAM'],440,370,310,90,'blue'),
+        ('i',['Stop + inspect bag','metadata / counts / settings'],910,370,280,90,'blue')],
+        [('s','r',''),('r','e','before motion'),('e','i',''),('i','a','raw input allowlist'),
+         ('i','v','output allowlist',[(1050,460),(1050,510),(620,510),(195,510),(195,460)])],
+        'Replay uses one clock. New controller behavior must be tested in a live feedback loop.')
     diagram('navigation_architecture','M6 | From sensors to navigation','M3 sensing / state estimation + M5 mapping -> M6 decisions',[
         ('s',['3D LiDAR','PointCloud2'],35,140,200,80,'blue'),
         ('p',['LiDAR processing','scan + obstacle points'],300,140,220,80,'teal'),
@@ -91,15 +101,15 @@ def main():
          ('c','g',''),('c','v','live costs',[(450,420),(450,465),(875,465),(875,400),(915,400)]),('g','v','path'),('b','g','goal',[(1040,220),(1040,275),(700,275),(700,340)]),
          ('b','v',''),('v','w','cmd_vel / feedback',[(1050,420),(1050,490),(135,490),(135,420)])],
          'SLAM and AMCL run in separate phases. Simulator ground truth is evaluation-only.')
-    diagram('mapping_workflow','6.1 | Map -> save -> relocalize -> navigate','Keep mapping and localization mutually exclusive',[
-        ('a',['Start mapping','run_mapping.sh'],35,145,230,80,'blue'),
+    diagram('mapping_workflow','6.1 | Record -> map -> save -> relocalize -> navigate','Start a separate recorder before motion in each phase',[
+        ('a',['Start source + recorder','run_mapping.sh','record_bag.sh sim ...'],35,135,230,105,'blue'),
         ('b',['Survey / loop closure','live scan + EKF'],340,145,230,80,'teal'),
         ('c',['Save observed map','pgm + yaml + pose graph'],650,145,240,80,'blue'),
-        ('d',['Stop mapping','Ctrl+C terminal A'],965,145,235,80,'gray'),
+        ('d',['Close + inspect bag','then stop mapping'],965,145,235,80,'gray'),
         ('h',['Navigate','Nav2 active'],35,355,230,85,'amber'),
         ('g',['Check localization','5 AMCL updates + scan fit'],340,355,250,85,'teal'),
         ('f',['Seed / rotate','relocalize --pose ...'],650,355,240,85,'blue'),
-        ('e',['Reload saved map','run_navigation.sh'],965,355,235,85,'blue')],
+        ('e',['Reload + new recorder','navigation phase bag'],965,355,235,85,'blue')],
         [('a','b',''),('b','c',''),('c','d',''),('d','e',''),('e','f',''),('f','g',''),('g','h','pass')],
         'If localization fails: inspect map / TF / scan / seed; keep navigation inactive.')
     diagram('planning_loop','6.2 | Global route and local control','A global path describes a route; a controller repeatedly chooses velocities',[

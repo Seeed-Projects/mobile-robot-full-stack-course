@@ -69,7 +69,7 @@ g(s')\leftarrow g(parent(s))+\|parent(s)-s'\|.
 
 This reduces grid-direction restrictions and supports any-angle paths, without guaranteeing the exact continuous shortest path. Visibility must check cells along the segment and blocked corners, not just endpoints.
 
-The [teaching implementation](../../../modules/m06_navigation/j501_navigation/j501_navigation/grid_search.py) includes all three searches, inflation, and diagonal-corner checks. Real navigation uses native Nav2 C++ plugins.
+The [teaching implementation](../modules/j501_navigation/j501_navigation/grid_search.py) includes all three searches, inflation, and diagonal-corner checks. Real navigation uses native Nav2 C++ plugins.
 
 ### 6.2.5 Hybrid A* Extension
 
@@ -149,22 +149,31 @@ Lethal/inscribed/unknown cells have separate rules. `inflation_radius` sets infl
 Stop the previous simulation. Terminal A:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-./modules/m06_navigation/build.sh
-./modules/m06_navigation/run_navigation.sh \
+# Run from your course repository root / 在课程仓库根目录执行
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/build.sh
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/run_navigation.sh \
   demo_map:=true lidar:=2d odometry_source:=wheel
 ```
 
 This explicitly loads the prebuilt map and seeded localization. Terminal B:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
-source modules/m06_navigation/setup.bash
+# Run from your course repository root / 在课程仓库根目录执行
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
 ```
 
-![Fixture and goals](../../../modules/m06_navigation/j501_navigation/assets/office_map.png)
+![Fixture and goals](../modules/j501_navigation/assets/office_map.png)
 
 *Figure 6.2-3: approximately 12.4 × 10.4 m, 0.05 m cells. Orange annotations illustrate unmapped experimental obstacles, not occupied fixture cells.*
+
+Before planning or motion, source the same workspace in C and start this trial’s recording:
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/planning_mppi_01/bag"
+```
+
+Archive the map, initial pose, runtime settings, and path JSON using the [bag lab](../ROSBAG.md). Close the old bag and use a new directory after each scene restart/controller change. Standalone `grid_plan` has no ROS source and needs no empty bag. Offline control outputs do not establish live feedback-loop success.
 
 ### 6.2.11 Native Global Planners
 
@@ -186,7 +195,7 @@ ros2 run j501_navigation benchmark --trials 3
 | Dijkstra | Same plugin, `use_astar=false` |
 | Theta* | `nav2_theta_star_planner/ThetaStarPlanner` |
 
-[Historical records](../../../modules/m06_navigation/j501_navigation/validation/nav2_global_planners.json), three trials each, have lengths about 12.709 m, 12.584 m, and 12.373 m respectively. They do not establish universal algorithm rankings.
+[Historical records](../modules/j501_navigation/validation/nav2_global_planners.json), three trials each, have lengths about 12.709 m, 12.584 m, and 12.373 m respectively. They do not establish universal algorithm rankings.
 
 ### 6.2.12 Standalone Teaching Search
 
@@ -228,17 +237,17 @@ ros2 run j501_navigation obstacle --remove
 
 `FollowPath` uses a fixed reference without global replanning. `--obstacle` supplies geometry only to independent evaluation; sensing/control uses LiDAR.
 
-![Native global paths and a separate MPPI local task](../../../modules/m06_navigation/j501_navigation/assets/planning_results.png)
+![Native global paths and a separate MPPI local task](../modules/j501_navigation/assets/planning_results.png)
 
 *Figure 6.2-4: different tasks, not a controller-speed comparison.*
 
-The [local record](../../../modules/m06_navigation/j501_navigation/validation/local_mppi_obstacle.json) succeeded with about 2.596 m actual path and 0.148 m minimum sampled clearance. Local obstacle cost peaked at 99, versus zero at the global point. This is a box task in the starting room, distinct from the arrival-cone task.
+The [local record](../modules/j501_navigation/validation/local_mppi_obstacle.json) succeeded with about 2.596 m actual path and 0.148 m minimum sampled clearance. Local obstacle cost peaked at 99, versus zero at the global point. This is a box task in the starting room, distinct from the arrival-cone task.
 
 ## Part C. Tuning and Evaluation
 
 ### 6.2.15 Change One Factor
 
-Edit [source parameters](../../../modules/m06_navigation/j501_navigation/config/nav2_params.yaml), then restart; `/tmp` launch-generated parameter files are not persistent configuration.
+Edit [source parameters](../modules/j501_navigation/config/nav2_params.yaml), then restart; `/tmp` launch-generated parameter files are not persistent configuration.
 
 | Factor | Observe | Tradeoff |
 | --- | --- | --- |
@@ -266,9 +275,9 @@ Also report completion, duration, position/yaw error, recoveries, and cycle time
 
 ### 6.2.17 Failures Are Results
 
-- [MPPI symmetric-blockage stagnation](../../../modules/m06_navigation/j501_navigation/validation/failures/mppi_initial_symmetric.json): local minima/horizon/sampling.
-- [DWB tolerance mismatch](../../../modules/m06_navigation/j501_navigation/validation/failures/dwb_tolerance_timeout.json): inconsistent arrival checks.
-- [DWB corner stagnation before the cone](../../../modules/m06_navigation/j501_navigation/validation/failures/dwb_arrival_cone_stagnation.json): failure before reaching the cone, not evidence of cone-detection failure.
+- [MPPI symmetric-blockage stagnation](../modules/j501_navigation/validation/failures/mppi_initial_symmetric.json): local minima/horizon/sampling.
+- [DWB tolerance mismatch](../modules/j501_navigation/validation/failures/dwb_tolerance_timeout.json): inconsistent arrival checks.
+- [DWB corner stagnation before the cone](../modules/j501_navigation/validation/failures/dwb_arrival_cone_stagnation.json): failure before reaching the cone, not evidence of cone-detection failure.
 
 Choose a case and document trigger, observations, hypothesis, and a one-factor test instead of an untestable algorithm judgment.
 

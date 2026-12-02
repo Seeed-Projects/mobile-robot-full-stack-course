@@ -170,6 +170,15 @@ export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 
 两机需要安装 `demo_nodes_cpp` 与 `rmw_fastrtps_cpp`；可先用 `ros2 pkg prefix demo_nodes_cpp` 检查。缺少时由环境维护者安装对应 Humble 包。
 
+先在独立终端 C 设置与两机一致的域、RMW 和网络环境，在 talker 启动前开始录制通信话题（系统时间）：
+
+```bash
+mkdir -p build/m06_sessions
+ros2 bag record -s sqlite3 -o build/m06_sessions/dds_status_01 /robot1/status
+```
+
+recorder 会等待话题发现；启动下面的 talker / listener 后，确认录制订阅建立并持续收到消息。结束时 Ctrl+C recorder，并运行 `ros2 bag info build/m06_sessions/dds_status_01` 检查消息数。后续双车实验需显式录制两套命名空间传感器与 TF，保留时钟同步记录；当前单车录制脚本不自动处理这些接口，见 [录包说明](../ROSBAG_zh_CN.md)。离线几何计算本身无需录 bag。
+
 A 上发布：
 
 ```bash
@@ -218,7 +227,7 @@ export ROS_DISCOVERY_SERVER=192.168.10.10:11811
 仓库提供 [formation_goal.py](code/formation_goal.py)，仅计算几何，不发布 ROS 消息或控制机器人：
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
+# Run from your course repository root / 在课程仓库根目录执行
 /usr/bin/python3 docs/M06-Localization-Navigation-and-Path-Planning/6.4_Multi-Robot_Collaboration_and_Formation_Navigation/code/formation_goal.py \
   --leader 2 3 1.5707963267948966 --offset -1 0
 ```
@@ -261,4 +270,4 @@ cd /home/darklee/mobile-robot-full-stack-course
 - [ROS 2 Humble 多机环境与发现](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html)
 - [Fast DDS Discovery Server 教程](https://docs.ros.org/en/humble/Tutorials/Advanced/Discovery-Server/Discovery-Server.html)
 - [Nav2 Humble 多机器人示例源码](https://github.com/ros-navigation/navigation2/blob/humble/nav2_bringup/launch/cloned_multi_tb3_simulation_launch.py)
-- [本课程底盘描述包](../../../modules/m06_navigation/j501_chassis_description/README_zh_CN.md)
+- [本课程底盘描述包](../modules/j501_chassis_description/README_zh_CN.md)

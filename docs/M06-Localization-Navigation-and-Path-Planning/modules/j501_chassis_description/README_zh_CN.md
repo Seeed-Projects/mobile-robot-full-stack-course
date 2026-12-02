@@ -1,10 +1,21 @@
 # J501 底盘 STEP → URDF 仿真模型
 
-[English](README.md) | [M6 课程框架](../../../docs/M06-Localization-Navigation-and-Path-Planning/README_zh_CN.md)
+[English](README.md) | [M6 课程框架](../../README_zh_CN.md)
 
 模型来自仓库根目录的 `urdf_from_step/Assembly.step`。保留 359 个零件实例的外观，合并为 10 个视觉网格，增加两侧驱动轮关节、四套万向轮的转向 / 滚动关节、简化碰撞体和估算惯性。运行目标为 **Ubuntu 22.04 + ROS 2 Humble + Gazebo Fortress 6**，无需运行原目录中的 ROS 1 转换器。
 
 ![原始 CAD 装配位姿与仿真接地位姿](assets/chassis_preview.png)
+
+## 先录制，再开始实验
+
+仿真与实车统一遵循 [rosbag 实操](../../ROSBAG_zh_CN.md)：启动并检查数据源，在独立终端运行下面命令，确认必需输入已订阅后再执行本文的运动、巡航、重定位或导航。
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/chassis_sim_01/bag"
+```
+
+实车改用 `real`；每次重启、阶段切换或算法对照换新目录。停车并保存结果后 Ctrl+C 结束录包，用 `ros2 bag info` 验收。单独底盘仿真的默认雷达为二维，只检查实际启用的 `/scan`；未启用的三维检测话题不应要求有数据。离线重算入口为 `ros2 launch j501_navigation replay.launch.py`，详见统一实操。
 
 ## 文件与坐标
 
@@ -53,7 +64,7 @@ sudo apt update
 sudo apt install ros-humble-ros-gz ros-humble-xacro \
   ros-humble-robot-state-publisher ros-humble-joint-state-publisher-gui ros-humble-rviz2
 
-colcon build --base-paths modules/m06_navigation \
+colcon build --base-paths docs/M06-Localization-Navigation-and-Path-Planning/modules \
   --packages-select j501_chassis_description --symlink-install \
   --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
 source install/setup.bash
@@ -117,7 +128,7 @@ Nav2 后续配置使用 `robot_base_frame: base_footprint`、`odom_topic: /odom`
 仿真运行期间，可在同一 ROS 2 工作空间终端复验。该脚本会发布仿真速度指令：
 
 ```bash
-/usr/bin/python3 modules/m06_navigation/j501_chassis_description/tools/smoke_test.py
+/usr/bin/python3 docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/tools/smoke_test.py
 ```
 
 ## 重新转换
@@ -127,15 +138,15 @@ Nav2 后续配置使用 `robot_base_frame: base_footprint`、`odom_topic: /odom`
 ```bash
 uv venv /tmp/j501-cad-venv --python /usr/bin/python3
 uv pip install --python /tmp/j501-cad-venv/bin/python \
-  -r modules/m06_navigation/j501_chassis_description/tools/requirements-cad.txt
+  -r docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/tools/requirements-cad.txt
 env -u PYTHONPATH /tmp/j501-cad-venv/bin/python \
-  modules/m06_navigation/j501_chassis_description/tools/convert_step.py \
+  docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/tools/convert_step.py \
   urdf_from_step/Assembly.step --cache-dir /tmp/j501-step-cache
 
-check_urdf modules/m06_navigation/j501_chassis_description/urdf/j501_chassis.urdf
-ign sdf -p modules/m06_navigation/j501_chassis_description/urdf/j501_chassis.urdf
+check_urdf docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/urdf/j501_chassis.urdf
+ign sdf -p docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/urdf/j501_chassis.urdf
 env -u PYTHONPATH /tmp/j501-cad-venv/bin/python \
-  modules/m06_navigation/j501_chassis_description/tools/validate_model.py
+  docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/tools/validate_model.py
 ```
 
 缓存仅加速重复转换，不是运行依赖。CAD 及其衍生网格的来源保留在清单中；许可状态与仓库根目录的说明保持一致。

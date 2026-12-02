@@ -1,10 +1,21 @@
 # J501 Chassis: STEP to URDF Simulation Model
 
-[中文](README_zh_CN.md) | [M6 outline](../../../docs/M06-Localization-Navigation-and-Path-Planning/README.md)
+[中文](README_zh_CN.md) | [M6 outline](../../README.md)
 
 Converted from `urdf_from_step/Assembly.step` at the course repository root. All 359 part instances are represented in ten visual meshes, with two drive joints, four passive swivel / rolling caster pairs, primitive collisions, and estimated inertias. The runtime target is **Ubuntu 22.04, ROS 2 Humble, and Gazebo Fortress 6**. The original ROS 1 converter is not required.
 
 ![Original CAD assembly and simulation contact configurations](assets/chassis_preview.png)
+
+## Record Before the Experiment
+
+Follow the [rosbag lab](../../ROSBAG.md) for simulation and hardware: start/check the source, record in a separate terminal, and confirm required input subscriptions before motion, surveying, relocalization, or navigation.
+
+```bash
+source docs/M06-Localization-Navigation-and-Path-Planning/modules/setup.bash
+./docs/M06-Localization-Navigation-and-Path-Planning/modules/record_bag.sh sim "$PWD/build/m06_sessions/chassis_sim_01/bag"
+```
+
+Use `real` for hardware and a new directory for each restart, phase, or comparison. Stop motion/export results, Ctrl+C the recorder, then inspect with `ros2 bag info`. The chassis-only default uses 2D LiDAR: inspect its `/scan`; inactive 3D detector topics need not contain data. Offline recomputation uses `ros2 launch j501_navigation replay.launch.py`; see the shared lab.
 
 ## Files and Geometry
 
@@ -46,7 +57,7 @@ source /opt/ros/humble/setup.bash
 sudo apt update
 sudo apt install ros-humble-ros-gz ros-humble-xacro \
   ros-humble-robot-state-publisher ros-humble-joint-state-publisher-gui ros-humble-rviz2
-colcon build --base-paths modules/m06_navigation \
+colcon build --base-paths docs/M06-Localization-Navigation-and-Path-Planning/modules \
   --packages-select j501_chassis_description --symlink-install \
   --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
 source install/setup.bash
@@ -109,7 +120,7 @@ Short-turn actual yaw differs substantially from wheel-integrated odometry. The 
 While the simulation runs, repeat the motion check in a terminal sourced into the same ROS 2 workspace. The script publishes simulated velocity commands:
 
 ```bash
-/usr/bin/python3 modules/m06_navigation/j501_chassis_description/tools/smoke_test.py
+/usr/bin/python3 docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/tools/smoke_test.py
 ```
 
 ## Reproduce Conversion
@@ -119,14 +130,14 @@ The generated model runs without CAD dependencies. The converter checks the sour
 ```bash
 uv venv /tmp/j501-cad-venv --python /usr/bin/python3
 uv pip install --python /tmp/j501-cad-venv/bin/python \
-  -r modules/m06_navigation/j501_chassis_description/tools/requirements-cad.txt
+  -r docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/tools/requirements-cad.txt
 env -u PYTHONPATH /tmp/j501-cad-venv/bin/python \
-  modules/m06_navigation/j501_chassis_description/tools/convert_step.py \
+  docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/tools/convert_step.py \
   urdf_from_step/Assembly.step --cache-dir /tmp/j501-step-cache
-check_urdf modules/m06_navigation/j501_chassis_description/urdf/j501_chassis.urdf
-ign sdf -p modules/m06_navigation/j501_chassis_description/urdf/j501_chassis.urdf
+check_urdf docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/urdf/j501_chassis.urdf
+ign sdf -p docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/urdf/j501_chassis.urdf
 env -u PYTHONPATH /tmp/j501-cad-venv/bin/python \
-  modules/m06_navigation/j501_chassis_description/tools/validate_model.py
+  docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_chassis_description/tools/validate_model.py
 ```
 
 The optional cache accelerates conversion and is not a runtime dependency. The manifest records CAD provenance; licensing remains subject to the repository's licensing notes.

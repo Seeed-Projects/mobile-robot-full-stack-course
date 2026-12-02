@@ -7,7 +7,8 @@ These are authored teaching illustrations, not measured results. Draw.io, SVG, a
 | 文件 / File | 用途 / Purpose |
 | --- | --- |
 | `navigation_architecture.*` | M3/M5 到 M6 的系统架构 / system architecture |
-| `mapping_workflow.*` | 建图、保存、重定位、导航阶段 / phase flow |
+| `mapping_workflow.*` | 录包、建图、保存、重定位、导航阶段 / recording and phase flow |
+| `bag_workflow.*` | 仿真 / 实车采集、录制验收与两种回放方式 / acquisition, recording, inspection, and replay |
 | `planning_loop.*` | 全局路线与局部控制 / planning and control loop |
 | `lidar_detection.*` | 点云检测流程 / LiDAR detection |
 | `multi_robot.*` | 待集成的多机通信架构 / proposed multi-robot architecture |
@@ -22,4 +23,4 @@ These are authored teaching illustrations, not measured results. Draw.io, SVG, a
 
 脚本依赖 Pillow、NumPy、Matplotlib 和 DejaVu Sans 字体；这些是文档制图依赖，不是新增导航运行节点。图的箭头为教学层面的数据 / 控制关系，具体 ROS Action、Topic、TF 以各节接口表和源码为准。
 
-课程效果图继续引用 `modules/m06_navigation/j501_navigation/assets/` 中已有的 Gazebo、RViz、规划、检测与建图对比图，其数据出处在对应章节和 `validation/` 中标明。未从互联网复制第三方图片；参考资料链接用于阅读算法与版本说明。
+课程效果图继续引用 `docs/M06-Localization-Navigation-and-Path-Planning/modules/j501_navigation/assets/` 中已有的 Gazebo、RViz、规划、检测与建图对比图，其数据出处在对应章节和 `validation/` 中标明。未从互联网复制第三方图片；参考资料链接用于阅读算法与版本说明。

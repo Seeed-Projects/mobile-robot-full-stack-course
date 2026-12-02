@@ -155,6 +155,15 @@ export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 
 Both need `demo_nodes_cpp` and `rmw_fastrtps_cpp`. Check with `ros2 pkg prefix demo_nodes_cpp`; provision matching Humble packages if absent.
 
+Before starting the talker, configure C with the same domain/RMW/network as both machines and record the communication topic using system time:
+
+```bash
+mkdir -p build/m06_sessions
+ros2 bag record -s sqlite3 -o build/m06_sessions/dds_status_01 /robot1/status
+```
+
+The recorder waits for topic discovery. Start the publisher/listener below, then confirm the recording subscription and continuous messages. Ctrl+C the recorder afterward and inspect message counts with `ros2 bag info build/m06_sessions/dds_status_01`. Future dual-robot work needs explicit namespaced sensors/TF and synchronization records; the single-robot helper does not adapt these interfaces automatically. See the [bag lab](../ROSBAG.md). The offline geometry calculation itself needs no bag.
+
 A publishes:
 
 ```bash
@@ -203,7 +212,7 @@ No two-machine network record is claimed here. Record discovery time, reception 
 [formation_goal.py](code/formation_goal.py) publishes no ROS messages and moves no robot:
 
 ```bash
-cd /home/darklee/mobile-robot-full-stack-course
+# Run from your course repository root / 在课程仓库根目录执行
 /usr/bin/python3 docs/M06-Localization-Navigation-and-Path-Planning/6.4_Multi-Robot_Collaboration_and_Formation_Navigation/code/formation_goal.py \
   --leader 2 3 1.5707963267948966 --offset -1 0
 ```
@@ -242,4 +251,4 @@ Submit a communication/TF architecture, geometry checks, and communication obser
 - [ROS 2 Humble environment](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html)
 - [Discovery Server tutorial](https://docs.ros.org/en/humble/Tutorials/Advanced/Discovery-Server/Discovery-Server.html)
 - [Humble multi-robot source](https://github.com/ros-navigation/navigation2/blob/humble/nav2_bringup/launch/cloned_multi_tb3_simulation_launch.py)
-- [Course chassis package](../../../modules/m06_navigation/j501_chassis_description/README.md)
+- [Course chassis package](../modules/j501_chassis_description/README.md)
