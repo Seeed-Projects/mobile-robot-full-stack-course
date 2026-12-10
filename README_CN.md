@@ -54,7 +54,6 @@ flowchart LR
     M8[M8 主动视觉]
     M9[M9 机械臂操作]
     M10[M10 综合项目]
-    M11[M11 工程化部署]
 
     M1 --> M2
     M1 --> M3
@@ -70,7 +69,6 @@ flowchart LR
     M7 --> M10
     M8 --> M10
     M9 --> M10
-    M10 --> M11
 ```
 
 ---
@@ -88,10 +86,9 @@ flowchart LR
 | M5 | 三维重建与 SLAM | ORB-SLAM3、Fast-LIO、R3LIVE、3DGS、语义地图 | ✅ Completed |
 | M6 | [决策层：定位导航与路径规划](docs/M06-Localization-Navigation-and-Path-Planning/README_zh_CN.md) | 激光建图、保存地图、AMCL 重定位、全局 / 局部规划、点云障碍检测 | ✅ Completed |
 | M7 | [视觉语言导航](docs/M07-Vision-Language-Navigation/README_zh_CN.md) · [代码](docs/M07-Vision-Language-Navigation/code/README_zh_CN.md) | VLN基础、LightNav原理、Jetson底盘仿真与冰箱导航Demo | ✅ Completed |
-| M8 | 云台与主动视觉 | 云台控制、目标跟踪、底盘协同 | ⏳ 计划中 |
+| M8 | [执行层：云台与主动视觉](docs/M08-PTZ-and-Active-Vision/README_zh_CN.md) | 云台控制、目标跟踪、底盘协同 | ✅ Completed |
 | M9 | 机械臂与操作 | MoveIt 2、Pinocchio、手眼标定、GraspNet | ⏳ 计划中 |
 | M10 | 综合项目 | 巡检、BEV+3DGS、VLN、语义抓取 | ⏳ 计划中 |
-| M11 | 部署优化与工程化 | ONNX、TensorRT、DeepStream、监控、OTA | ⏳ 计划中 |
 
 > 进度状态将在每个模块发布后更新为 `✅ 已完成`，并补充对应文档、代码、配置、测试结果和演示视频。
 

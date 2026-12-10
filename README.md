@@ -54,7 +54,6 @@ flowchart LR
     M8[M8 Active Vision]
     M9[M9 Robotic Arm Manipulation]
     M10[M10 Integrated Projects]
-    M11[M11 Engineering Deployment]
 
     M1 --> M2
     M1 --> M3
@@ -70,7 +69,6 @@ flowchart LR
     M7 --> M10
     M8 --> M10
     M9 --> M10
-    M10 --> M11
 ```
 
 ---
@@ -90,10 +88,9 @@ The course is planned as **11 modules, about 43 class hours** in total. Starting
 | M5     | 3D Reconstruction and SLAM                                                                                                               | ORB-SLAM3, Fast-LIO, R3LIVE, 3DGS, semantic maps                                               | ✅ Completed                                                      |
 | M6     | [Decision Layer: Localization, Navigation, and Path Planning](docs/M06-Localization-Navigation-and-Path-Planning/README.md) | LiDAR mapping, map saving, AMCL relocalization, global/local planning, point-cloud obstacle detection | ✅ Completed |
 | M7     | [Vision-Language Navigation](docs/M07-Vision-Language-Navigation/README.md) · [Code](docs/M07-Vision-Language-Navigation/code/README.md) | VLN fundamentals, LightNav principles, Jetson chassis simulation, refrigerator navigation demo | ✅ Completed |
-| M8     | PTZ and Active Vision                                                                                                                    | PTZ control, target tracking, chassis coordination                                             | ⏳ Planned                                                            |
+| M8     | [Execution Layer: Gimbal and Active Vision](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_en_US.md) | PTZ control, target tracking, chassis coordination | ✅ Completed |
 | M9     | Robotic Arm and Manipulation                                                                                                             | MoveIt 2, Pinocchio, hand-eye calibration, GraspNet                                            | ⏳ Planned                                                            |
 | M10    | Integrated Projects                                                                                                                      | inspection, BEV+3DGS, VLN, semantic grasping                                                   | ⏳ Planned                                                            |
-| M11    | Deployment Optimization and Engineering                                                                                                  | ONNX, TensorRT, DeepStream, monitoring, OTA                                                    | ⏳ Planned                                                            |
 
 > The progress status will be updated to `✅ Completed` after each module is released, together with the corresponding documentation, code, configurations, test results, and demo videos.
 
@@ -213,6 +210,15 @@ Robotic systems involve batteries, motors, robotic arms, and high-speed moving p
 - clear the motion range;
 - finish simulation or low-speed validation first;
 - avoid running unverified policies in crowded environments.
+
+---
+
+## Community
+
+Join the community to ask questions, share your projects, and connect with other developers:
+
+- [Discord](https://discord.gg/9PQnDAHmkK)
+- [Facebook group](https://www.facebook.com/groups/rebotarm)
 
 ---
 
