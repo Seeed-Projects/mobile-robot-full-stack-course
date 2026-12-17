@@ -4,221 +4,176 @@
 
 ### 基于 reComputer J501（Jetson AGX Orin）的具身智能与自主系统开源课程
 
-从传感器接入、AI 感知、SLAM、自主导航，到语义理解、主动视觉和机械臂抓取，构建完整的移动机器人开发闭环。
+用 ROS 2 接入相机与雷达，跟踪目标、建图导航，再让仿真车按指令找白沙发。
 
-[![Status](https://img.shields.io/badge/Status-Work%20in%20Progress-orange)](#项目简介)
-[![Platform](https://img.shields.io/badge/Platform-reComputer%20J501-76B900)](#核心硬件)
-[![JetPack](https://img.shields.io/badge/JetPack-6.2-76B900)](#核心硬件)
-[![ROS](https://img.shields.io/badge/ROS%202-Humble-22314E)](#核心硬件)
-[![License](https://img.shields.io/badge/License-TBD-lightgrey)](#开源许可)
+[![Status • Work in Progress](assets/showcase/course/status.svg)](#课程目录) [![Platform • reComputer J501](assets/showcase/course/platform.svg)](#核心硬件) [![JetPack • 6.2](assets/showcase/course/jetpack.svg)](docs/M01-Platform-and-Dev-Environment/1.2_System_Flashing_and_Basic_Configuration/README_zh_CN.md) [![ROS 2 • Humble](assets/showcase/course/ros.svg)](docs/M01-Platform-and-Dev-Environment/1.4_Getting_Started_with_ROS2_Humble/README_zh_CN.md) [![License • TBD](assets/showcase/course/license.svg)](#开源许可)
+
+**中文** · [English](README.md) · [上手](#快速开始) · [路线](#课程路线) · [目录](#课程目录) · [硬件](#核心硬件) · [实验](LABS_CN.md)
 
 </div>
 
----
+[![J501 双臂实车与课程路线，从相机、激光雷达到 SLAM、Nav2、视觉语言导航和主动视觉](assets/showcase/course/banner-zh.png)](#课程路线)
 
-![image](./assets/images/readme_cn.png)
+## 案例墙
 
-## 项目简介
+| `仿真` [VLN 找沙发](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md) | `三维` [双臂车装配](#小车最新进展) |
+| :---: | :---: |
+| [![小车在住宅仿真中穿过房门，确认白色沙发后继续靠近。加速回放。](assets/showcase/01-vln-sofa.webp)](assets/showcase/originals/vln_sim_demo.gif) | [![从 J501 主控拆解到车架、电池、传感器和两台选配 SO-101 机械臂。](assets/showcase/02-j501-assembly.webp)](assets/showcase/originals/outlook.gif) |
+| `实拍` **[激光建图](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)** | `实拍` **[云台跟踪](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_zh_CN.md)** |
+| [![实车穿过工位，左上角的激光栅格地图随车更新。](assets/showcase/03-lidar-mapping.webp)](assets/showcase/03-lidar-mapping.webp) | [![双轴云台跟随移动的香蕉，右上角显示车载画面和检测框。](assets/showcase/04-gimbal-tracking.webp)](assets/showcase/04-gimbal-tracking.webp) |
+| `回放` **[双摄标定](docs/M02-Fundamentals-of-Vision-Systems/2.3_Camera_Calibration/README_zh_CN.md)** | `实拍` **[BEV 环视](docs/M02-Fundamentals-of-Vision-Systems/2.4_Multi-Camera_BEV_Stitching/README_zh_CN.md)** |
+| [![同一对车头实拍图中，两版检测算法找到的共同角点从 13 个增加到 28 个。](assets/showcase/05-stereo-matches.webp)](assets/showcase/05-stereo-matches.webp) | [![有人从静止的小车旁经过。左侧 V1.3 和右侧 V1.4 处理同一组四路鱼眼画面。](assets/showcase/06-surround-view.webp)](assets/showcase/06-surround-view.webp) |
+| `实拍` **[手柄驾驶](hardware/robot_drivers/README.md)** | `实拍` **[视觉泊车](docs/M02-Fundamentals-of-Vision-Systems/2.4_Multi-Camera_BEV_Stitching/README_zh_CN.md)** |
+| [![操作员用手柄控制双臂小车转向，机械臂保持收拢。](assets/showcase/07-teleoperation.webp)](assets/showcase/07-teleoperation.webp) | [![环视界面的车位框与实车倒车片段，操作员在场。](assets/showcase/08-parking.webp)](assets/showcase/08-parking.webp) |
 
-本项目是一套面向机器人开发者、AI 工程师和高校学生的开源实战课程，以 **Seeed Studio reComputer J501（Jetson AGX Orin 32GB/64GB）** 为核心计算平台，覆盖：
+## 项目概览
 
-```text
-感知 → 认知 → 决策 → 执行 → 部署
-```
+这门课带你用 **reComputer J501 和 ROS 2** 搭一台移动机器人。你会先接好相机和激光雷达，学着识别画面里的物体，再让小车边走边画出房间的地图。
 
-课程强调真实机器人上的系统集成，而不是单独讲解某一个算法。内容将逐步开放，如果您对此项目感兴趣，欢迎 Star 与共创。
+有了地图，你可以在仿真里选一个目的地，看小车怎么绕开障碍物、开到指定位置。你还可以试试不在地图上标出终点，只告诉小车“去找冰箱”，让它根据沿途拍到的画面自己选路。
 
----
+## 快速开始
 
-## 课程特点
+课程分为 **10 个模块**。不用等整车装好就能开始。
 
-- **完整技术栈**：覆盖 Jetson、ROS 2、视觉、雷达、SLAM、Nav2、VLN、机械臂和部署优化。
-- **严格递进**：从传感器和坐标系基础开始，逐步进入导航、语义理解和抓取。
-- **真实硬件实战**：以 J501、相机、雷达、底盘、云台和机械臂为主要验证平台。
-- **每章可验证**：每个模块都提供代码、配置、实验步骤、预期结果和常见问题。
-- **面向工程应用**：课程最后加入 TensorRT、DeepStream、Isaac ROS、系统监控和 OTA。
+- **还没有小车**　打开[一次导航实验的记录](docs/M07-Vision-Language-Navigation/code/evidence/README_zh_CN.md)。模型先后给出了五条路线，控制器只接受了前四条。对照当时的相机画面和检查结果，看看第五条为什么没被采用。
 
----
+- **想在电脑上跑一遍导航**　跟着 [6.1 导航仿真](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)，在 Ubuntu 22.04 上用 ROS 2 Humble 和 Gazebo Fortress 给房间画张地图。保存地图，重启仿真，再看小车能不能找到自己在图上的位置。
+
+- **刚拿到 J501**　先[装好 JetPack](docs/M01-Platform-and-Dev-Environment/1.2_System_Flashing_and_Basic_Configuration/README_zh_CN.md)，再[运行第一个 ROS 2 节点](docs/M01-Platform-and-Dev-Environment/1.4_Getting_Started_with_ROS2_Humble/README_zh_CN.md)。如果已经装好了底盘，先按 [SDK 指南](hardware/robot_drivers/README.md)核对接线和 CAN 接口，再试着[读取电机状态](hardware/robot_drivers/examples/read_status.py)，这一步不用让车轮转起来。
+
+- **想让小车按指令找东西**　先看 [LightNav 怎么根据画面和指令选路](docs/M07-Vision-Language-Navigation/7.2_Semantic_Grounding_and_Learned_VLN/README_zh_CN.md)。按[实验手册](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/LAB_GUIDE_zh_CN.md)准备好模型权重和仿真场景，就可以在 [7.3 语言导航仿真](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md)里试试“去找冰箱”了。
+
+## 课程特色
+
+| 方向 | 动手做什么 |
+| --- | --- |
+| **传感器接入** | 在四路鱼眼画面里读同一只钟，检查相机是否同步。 |
+| **边缘推理** | 在 Jetson 上用 TensorRT 部署 YOLO，比较检测框和跟踪编号。 |
+| **建图与定位** | 走完一圈回到原点，观察回环优化怎样修正地图。 |
+| **自主导航** | 在规划路径上放一个地图里没有的锥桶，对比 DWB 和 MPPI 的反应。 |
+| **语言指令** | 跟着 LightNav 的一次预测，看图像和指令如何变成下一段轨迹。 |
+| **实机控制** | 把检测框偏离画面中心的距离换算成云台转角，让目标回到画面中央。 |
 
 ## 课程路线
 
-```mermaid
-flowchart LR
-    M1[M1 平台与环境]
-    M2[M2 视觉系统]
-    M3[M3 多传感器融合]
-    M4[M4 AI 感知]
-    M5[M5 SLAM 与重建]
-    M6[M6 自主导航]
-    M7[M7 视觉语言导航与学习式决策]
-    M8[M8 主动视觉]
-    M9[M9 机械臂操作]
-    M10[M10 综合项目]
+[![M1 到 M10 的先修关系。M6 是 M7 的可选导航背景，M9 和 M10 为规划内容。](assets/showcase/course/roadmap-zh.png)](assets/showcase/course/roadmap-zh.png)
 
-    M1 --> M2
-    M1 --> M3
-    M2 --> M4
-    M2 --> M5
-    M3 --> M5
-    M5 --> M6
-    M4 --> M7
-    M6 -. 可选导航背景 .-> M7
-    M4 --> M8
-    M6 --> M8
-    M4 --> M9
-    M7 --> M10
-    M8 --> M10
-    M9 --> M10
-```
+第一次接触移动机器人，建议从 M1 开始，顺着图里的实线箭头学。
 
----
+**学完 M4，就能直接做 M7 的“找冰箱”仿真实验。** M6 讲小车怎么认路、怎么避开障碍物，可以先学，也可以做完实验再回头看。这就是 M6 和 M7 之间那条虚线的意思。
 
 ## 课程目录
 
-课程共规划 **11 个模块，约 43 课时**。从 **2026 年 7 月 22 日**开始，按每两周完成一个模块的节奏推进；如无重大调整，全部模块计划于 **2026 年 12 月 22 日**前完成。
+**30 节课提供中英双语入口。** 点击课号直接阅读讲义。1.3 会引导你到 Jetson 基础课程安装常用工具。
 
-| 模块 | 主题 | 主要内容 | 进度 |
-|---|---|---|---|
-| M1 | 平台入门与开发环境 | J501、JetPack、Docker、ROS 2 | ✅ Completed |
-| M2 | 视觉系统基础 | CSI、GMSL2、RGB-D、标定、BEV | ✅ Completed |
-| M3 | [雷达与多传感器融合](docs/M03-LiDAR-and-Multi-Sensor-Fusion/README.md) | LiDAR、IMU、GNSS、CAN-FD、PTP、EKF | ✅ Completed |
-| M4 | AI 视觉与边缘加速 | YOLO、跟踪、分割、6D 位姿、Isaac ROS | ✅ Completed |
-| M5 | 三维重建与 SLAM | ORB-SLAM3、Fast-LIO、R3LIVE、3DGS、语义地图 | ✅ Completed |
-| M6 | [决策层：定位导航与路径规划](docs/M06-Localization-Navigation-and-Path-Planning/README_zh_CN.md) | 激光建图、保存地图、AMCL 重定位、全局 / 局部规划、点云障碍检测 | ✅ Completed |
-| M7 | [视觉语言导航](docs/M07-Vision-Language-Navigation/README_zh_CN.md) · [代码](docs/M07-Vision-Language-Navigation/code/README_zh_CN.md) | VLN基础、LightNav原理、Jetson底盘仿真与冰箱导航Demo | ✅ Completed |
-| M8 | [执行层：云台与主动视觉](docs/M08-PTZ-and-Active-Vision/README_zh_CN.md) | 云台控制、目标跟踪、底盘协同 | ✅ Completed |
-| M9 | 机械臂与操作 | MoveIt 2、Pinocchio、手眼标定、GraspNet | ⏳ 计划中 |
-| M10 | 综合项目 | 巡检、BEV+3DGS、VLN、语义抓取 | ⏳ 计划中 |
-
-> 进度状态将在每个模块发布后更新为 `✅ 已完成`，并补充对应文档、代码、配置、测试结果和演示视频。
-
----
+| 课程模块 | 实验目标与讲义 | 进度 |
+| --- | --- | --- |
+| **[M1 平台与环境](docs/M01-Platform-and-Dev-Environment/1.1_Hardware_Platform_Overview/README_zh_CN.md)** | 配置 JetPack，运行第一个 ROS 2 节点。 [1.1 硬件平台](docs/M01-Platform-and-Dev-Environment/1.1_Hardware_Platform_Overview/README_zh_CN.md) · [1.2 系统烧录](docs/M01-Platform-and-Dev-Environment/1.2_System_Flashing_and_Basic_Configuration/README_zh_CN.md) · [1.3 基础工具](docs/M01-Platform-and-Dev-Environment/1.3_Installation_of_Common_Tools/README_zh_CN.md) · [1.4 ROS 2 节点](docs/M01-Platform-and-Dev-Environment/1.4_Getting_Started_with_ROS2_Humble/README_zh_CN.md) | 可学 |
+| **[M2 相机与标定](docs/M02-Fundamentals-of-Vision-Systems/README.md)** | 同步四路相机，拼接鸟瞰图。 [2.1 GMSL2](docs/M02-Fundamentals-of-Vision-Systems/2.1_GMSL2_Automotive-Grade_Multi-Camera_Integration/README_zh_CN.md) · [2.2 深度相机](docs/M02-Fundamentals-of-Vision-Systems/2.2_Depth_Cameras_and_3D_Visual_Perception/README_zh_CN.md) · [2.3 相机标定](docs/M02-Fundamentals-of-Vision-Systems/2.3_Camera_Calibration/README_zh_CN.md) · [2.4 BEV 环视](docs/M02-Fundamentals-of-Vision-Systems/2.4_Multi-Camera_BEV_Stitching/README_zh_CN.md) | 可学 |
+| **[M3 传感器融合](docs/M03-LiDAR-and-Multi-Sensor-Fusion/README.md)** | 融合雷达、IMU 与轮速数据。 [3.1 点云预处理](docs/M03-LiDAR-and-Multi-Sensor-Fusion/3.1_LiDAR_Integration_and_Point_Cloud_Preprocessing/README_zh_CN.md) · [3.2 IMU 与 CAN-FD](docs/M03-LiDAR-and-Multi-Sensor-Fusion/3.2_IMU_GNSS_and_CAN-FD_Integration/README_zh_CN.md) · [3.3 时空对齐](docs/M03-LiDAR-and-Multi-Sensor-Fusion/3.3_Multi-Sensor_Time_Synchronization_and_Spatial_Alignment/README_zh_CN.md) · [3.4 EKF](docs/M03-LiDAR-and-Multi-Sensor-Fusion/3.4_EKF_and_State_Estimation/README_zh_CN.md) | 可学 |
+| **[M4 AI 视觉](docs/M04-AI-Vision-And-Edge-Acceleration/README.md)** | 部署目标检测、跟踪与分割模型。 [4.1 YOLO 与 TensorRT](docs/M04-AI-Vision-And-Edge-Acceleration/4.1_YOLO_Object_Detection_and_TensorRT_Deployment/README_zh_CN.md) · [4.2 多目标跟踪](docs/M04-AI-Vision-And-Edge-Acceleration/4.2_Multi-Object_Tracking/README_zh_CN.md) · [4.3 语义分割](docs/M04-AI-Vision-And-Edge-Acceleration/4.3_Semantic_Segmentation_and_Drivable_Area_Analysis/README_zh_CN.md) · [4.4 Isaac ROS 位姿](docs/M04-AI-Vision-And-Edge-Acceleration/4.4_Isaac_ROS_FoundationPose_and_Acceleration/README_zh_CN.md) · [4.5 原生 6D 位姿](docs/M04-AI-Vision-And-Edge-Acceleration/4.5_Native_FoundationPose_6D_Pose/README_zh_CN.md) | 可学 |
+| **[M5 三维重建与 SLAM](docs/M05-3D-Reconstruction-and-SLAM/README.md)** | 用回环修正轨迹，构建三维地图。 [5.1 运动估计](docs/M05-3D-Reconstruction-and-SLAM/5.1_Motion_Estimation_VO_VIO_LIO/README_zh_CN.md) · [5.2 回环优化](docs/M05-3D-Reconstruction-and-SLAM/5.2_Complete_SLAM_Loop_Closure_and_Optimization/README_zh_CN.md) · [5.3 几何地图](docs/M05-3D-Reconstruction-and-SLAM/5.3_3D_Geometric_Mapping_Point_Cloud_to_Dense_Reconstruction/README_zh_CN.md) · [5.4 语义地图](docs/M05-3D-Reconstruction-and-SLAM/5.4_Semantic_Mapping_From_Geometry_to_Scene_Understanding/README_zh_CN.md) · [5.5 重定位](docs/M05-3D-Reconstruction-and-SLAM/5.5_Map_Management_Relocalization_and_Navigation_Interface/README_zh_CN.md) | 可学 |
+| **[M6 自主导航](docs/M06-Localization-Navigation-and-Path-Planning/README_zh_CN.md)** | 用 Nav2 建图、定位和绕障。 [6.1 Nav2 配置](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_zh_CN.md) · [6.2 路径规划](docs/M06-Localization-Navigation-and-Path-Planning/6.2_Global_and_Local_Path_Planning/README_zh_CN.md) · [6.3 动态避障](docs/M06-Localization-Navigation-and-Path-Planning/6.3_Dynamic_Obstacle_Avoidance_and_Pedestrian_Prediction/README_zh_CN.md) · [6.4 多机编队](docs/M06-Localization-Navigation-and-Path-Planning/6.4_Multi-Robot_Collaboration_and_Formation_Navigation/README_zh_CN.md) | 可学 |
+| **[M7 视觉语言导航 VLN](docs/M07-Vision-Language-Navigation/README_zh_CN.md)** | 在 MuJoCo 中运行 LightNav 闭环控制。 [7.1 VLN 基础](docs/M07-Vision-Language-Navigation/7.1_VLN_Fundamentals/README_zh_CN.md) · [7.2 LightNav 原理](docs/M07-Vision-Language-Navigation/7.2_Semantic_Grounding_and_Learned_VLN/README_zh_CN.md) · [7.3 闭环控制](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md) | 可学 |
+| **[M8 主动视觉](docs/M08-PTZ-and-Active-Vision/README_zh_CN.md)** | 用检测框误差控制双轴云台。 [8.1 云台目标跟踪](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_zh_CN.md) · 8.2 云台与底盘协同（编写中） | M8.1 |
+| **M9 机械臂操作** | 手眼标定、MoveIt 2、Pinocchio 与 GraspNet 抓取 | 计划 |
+| **M10 综合项目** | 巡检、BEV 与 3DGS、语言导航和语义抓取 | 计划 |
 
 ## 核心硬件
 
-| 类别 | 推荐配置 |
-|---|---|
-| 主控 | [reComputer Robotics J5012](https://www.seeedstudio.com/reComputer-Robotics-J5012-with-GMSL-extension-board-p-6682.html) |
-| 视觉 | CSI / GMSL2 / RGB-D 相机 |
-| 定位 | 激光雷达、IMU、GNSS |
-| 执行 | 移动底盘、二轴云台、reBot 或兼容机械臂 |
-| 总线 | CAN-FD、UART、以太网 |
-| 供电 | 机器人移动供电系统 |
+先按要做的实验选硬件。M6 导航仿真无需实车，8.1 云台跟踪无需移动底盘，底盘装配无需机械臂。
 
-无需一次购买全部硬件。前期模块可以仅使用 J501 和单路相机，导航和机械臂相关硬件可在后续逐步增加。
+| 类别 | 课程配置 |
+| --- | --- |
+| 计算平台 | reComputer Robotics J5012，Jetson AGX Orin，JetPack 6.2，ROS 2 Humble |
+| 视觉 | 从一台相机开始。按实验选用 CSI、GMSL2 或 RGB-D 相机。 |
+| 定位 | 激光雷达、IMU 和轮速计，户外定位可加 GNSS。 |
+| 执行机构 | DM-H65 差速底盘、双轴云台。双臂车额外安装两台 SO-101。 |
+| 通信 | 传感器按需接入 CAN-FD、UART 或以太网。底盘驱动使用经典 CAN。 |
+| 供电 | 底盘电池和各设备对应的供电模块。具体电压按设备规格核对。 |
 
-![image](./assets/images/amr_structural_frame.jpg)
+### 底盘物料清单（BOM）与参考价
 
-### 底盘 BOM
+**底盘 12 项合计 268.60 美元 + 132.11 元人民币。** 以下为课程清单中的参考价，未计运费、税费、J501、传感器和选配机械臂。
 
-以下价格均为源文档提供的参考价格，不包含运输费用、税费、进口关税，也未考虑商品价格波动。
+#### 机械与电气部件（美元）
 
-#### 机械与电气部件
+| 部件与规格 | 数量 × 单价 | 小计 |
+| --- | ---: | ---: |
+| DM-H65 轮毂电机（含驱动） | 2 × 102.00 | 204.00 |
+| 2 英寸万向轮 | 4 × 1.25 | 5.00 |
+| 直线导轨，10 × 100 mm | 4 × 1.65 | 6.60 |
+| SCS 箱式滑块，10 mm | 4 × 1.20 | 4.80 |
+| 压缩弹簧，1 × 12 × 90 mm | 4 × 0.80 | 3.20 |
+| 锂电池，48 V / 20 Ah | 1 × 45.00 | 45.00 |
 
-| 部件名称 | 型号 / 规格 | 数量 | 参考单价 | 参考总价 | 购买链接 |
-| --- | --- | ---: | ---: | ---: | --- |
-| 轮毂电机（含驱动器） | DM-H65 | 2 | USD 102.00 | USD 204.00 | [淘宝](https://item.taobao.com/item.htm?id=1002963236796) |
-| 万向轮 | 2 英寸 | 4 | USD 1.25 | USD 5.00 | [淘宝](https://item.taobao.com/item.htm?id=983591596145) |
-| 直线光轴导轨 | 10 × 100 mm | 4 | USD 1.65 | USD 6.60 | [天猫](https://detail.tmall.com/item.htm?id=1059125228704&skuId=6265384679529) |
-| SCS 箱式直线滑块 | 10 mm | 4 | USD 1.20 | USD 4.80 | [天猫](https://detail.tmall.com/item.htm?id=768281961318&skuId=5270283392468) |
-| 压缩弹簧 | 1 × 12 × 90 mm | 4 | USD 0.80 | USD 3.20 | [天猫](https://detail.tmall.com/item.htm?id=681532707350&skuId=5054730067587) |
-| 锂电池 | 48 V, 20 Ah | 1 | USD 45.00 | USD 45.00 | [淘宝](https://item.taobao.com/item.htm?id=742408712433) |
-| 螺丝螺母套装 | M5 × 8 | 50 | -- | CNY 3.69 | [天猫](https://detail.tmall.com/item.htm?id=733911022247) |
-| 螺丝螺母套装 | M5 × 16 | 20 | -- | CNY 3.42 | [天猫](https://detail.tmall.com/item.htm?id=670156781468) |
+#### 车架与连接件（人民币）
 
-**参考小计：269.60 美元 + 7.11 元人民币**
+车架采用欧标 20 系列银色阳极氧化铝型材。表中的长度是单根下料长度，价格是该行全部零件的合计。
 
-#### 铝型材与连接件
+| 部件与规格 | 数量 | 小计 |
+| --- | ---: | ---: |
+| 铝型材，450 mm | 8 | 50.00 |
+| 铝型材，490 mm | 4 | 27.00 |
+| 铝型材，116 mm | 8 | 13.00 |
+| 20 系列角码 | 50 | 35.00 |
+| M5 × 8 螺钉螺母套装 | 50 | 3.69 |
+| M5 × 16 螺钉螺母套装 | 20 | 3.42 |
 
-源文档仅提供以下部件的参考总价，未提供单件价格。
+#### 底盘结构
 
-| 部件名称 | 长度 | 数量 | 参考总价 | 购买链接 |
-| --- | ---: | ---: | ---: | --- |
-| 欧标 20 系列银色阳极氧化铝型材 | 450 mm | 8 | CNY 50.00 | [淘宝](https://item.taobao.com/item.htm?id=758268175413) |
-| 欧标 20 系列银色阳极氧化铝型材 | 490 mm | 4 | CNY 27.00 | [淘宝](https://item.taobao.com/item.htm?id=758268175413) |
-| 欧标 20 系列银色阳极氧化铝型材 | 116 mm | 8 | CNY 13.00 | [淘宝](https://item.taobao.com/item.htm?id=758268175413) |
-| 欧标 20 系列角码 | 未注明 | 50 | CNY 35.00 | [淘宝](https://item.taobao.com/item.htm?id=758268175413) |
+![底盘 CAD 三视图。左上为正视图，左下为侧视图，右侧为俯视图。](assets/showcase/hardware/chassis-cad.jpg)
 
-**参考小计：125.00 元人民币**
+车架用 20 系列铝型材和角码搭成。左右各一台 DM-H65 轮毂电机，靠两侧车轮的转速差来转弯。四个万向轮支撑车身，48 V 电池给底盘供电。
 
+### 小车最新进展
 
-> 注意：以上费用仅供参考，实际采购成本以购买时的商品价格、运输费用及相关税费为准。
+| 双臂小车 · 仿真模型 | 侧视图 |
+| :---: | :---: |
+| ![装有相机、雷达及两台 SO-101 的 VLN 仿真整车](assets/showcase/hardware/vln-assembly.png) | ![两台 SO-101 收拢时的底盘和车顶布局](assets/showcase/hardware/vln-side.png) |
+
+**实车**　小车已经装上两台 SO-101 机械臂，可以用手柄驾驶。四路鱼眼相机的画面也能拼成一张俯视图。
 
 ### DM-H65 底盘 Python SDK
 
-课程仓库已经集成可直接安装的 [DM-H65 两轮底盘 Python SDK](hardware/robot_drivers/README.md)，包含 SocketCAN 通信、左右轮差速控制、命令行诊断、Jetson 开机服务和远程调试 WebUI。该集成仅包含 Python 版本，不包含 C++ 实现。
+Python SDK 通过 SocketCAN 控制差速底盘，提供命令行诊断、WebUI 和 ROS 2 速度桥接。先核对示例中的 CAN 通道与实车配置。WebUI 和 ROS 2 速度控制互斥。
 
----
+[安装与诊断](hardware/robot_drivers/README.md) · [只读状态示例](hardware/robot_drivers/examples/read_status.py) · [Python API](hardware/robot_drivers/docs/PYTHON_API.md) · [ROS 2 接入](hardware/robot_drivers/docs/ROS2.md)
 
 ## 仓库结构
 
-```text
-mobile-robot-full-stack-course/
-├── hardware/             # 硬件相关文件
-├── docs/                 # 课程文档
-├── projects/             # 综合项目
-├── hardware/             # 移动底盘 Python 驱动与 WebUI
-├── assets/               # 图片和视频
-├── README.md
-├── README_CN.md
-├── CONTRIBUTING.md
-└── LICENSE
-```
+- `docs/`  —  M01 至 M08 的讲义、代码和实验记录
+- `hardware/bom/`  —  物料与参考价格
+- `hardware/cad/`  —  机械设计与 Onshape 装配图
+- `hardware/robot_drivers/`  —  底盘 SDK、WebUI 与示例
+- `assets/`  —  课程配图、案例动图与路线图
+- `README.md` · `README_CN.md`  —  中英文课程首页
+- `LABS.md` · `LABS_CN.md`  —  17 个实验的独立索引
+- `CONTRIBUTING.md` · `LICENSE`  —  参与方式与许可说明
 
----
+## 适合人群与前置知识
 
+适合第一次接触 ROS 2 的同学、想把视觉模型部署到机器人上的工程师，以及做移动机器人、巡检车或服务机器人的开发者和高校实验室。建议熟悉 Linux 命令行、Python、Git 和基础线性代数。Jetson、Docker 和 ROS 2 可以随课程学习。
 
-## 适合人群与前置基础
+## 安全须知
 
-适合以下学习者：
+> 实车上电前核对供电、接线和急停，清空车轮与机械臂的活动范围。新策略先在仿真里验证，再限速、有人看护地测试。不要在人群中试跑未经验证的策略。
 
-- ROS 2 和机器人开发初学者；
-- AI、计算机视觉和边缘计算工程师；
-- AMR、AGV、巡检机器人和服务机器人开发者；
-- 高校学生、教师和实验室团队。
+## 参与贡献
 
-建议具备 Linux、Python、Git 和基础线性代数知识。ROS 2、Docker 和 Jetson 基础将在课程中介绍。
+复现实验时遇到问题，请附上课号、硬件型号、软件版本、复现步骤和日志。修订讲义时请同步更新中英文页面。提交前阅读[贡献指南](CONTRIBUTING.md)。
 
----
+## 社区交流
+
+欢迎分享你的地图、运行记录和改装方案。 [Discord](https://discord.gg/9PQnDAHmkK) · [Facebook](https://www.facebook.com/groups/rebotarm)
 
 ## 开源许可
 
-本项目将以完全开源的方式发布，课程自主开发的内容均会公开，包括：
-
-- 课程文档与实验说明；
-- ROS 2 源代码与配置文件；
-- Dockerfile、安装脚本和部署工具；
-- 模型转换、测试与性能评估脚本；
-- 综合项目代码与系统集成方案；
-- 可公开分发的示例数据、图片和演示资源。
-
-具体许可证将在仓库根目录的 LICENSE 以及各子目录的许可说明中明确。代码、文档、数据和硬件设计文件可以根据内容类型采用不同的开源许可证。
-
----
-
-## 安全说明
-
-机器人系统涉及电池、电机、机械臂和高速运动部件。运行真实硬件前，请确保：
-
-- 配置急停；
-- 限制底盘和机械臂速度；
-- 检查供电与接线；
-- 清空运动范围；
-- 先完成仿真或低速验证；
-- 不在人员密集环境中运行未经验证的策略。
-
----
+**许可条款尚未确定。** 使用或分发代码、讲义、数据和硬件设计前，请分别核对[仓库许可说明](LICENSE)、子目录条款及[素材来源](assets/showcase/credits/NOTES.txt)。
 
 ## 致谢
 
-本课程将使用或参考 ROS 2、NVIDIA Jetson、Isaac ROS、Nav2、MoveIt 2、OpenCV、PyTorch、Open3D、ORB-SLAM3、Fast-LIO、LIO-SAM、3D Gaussian Splatting、GraspNet 和 LeRobot 等开源项目。
+感谢 ROS 2、Nav2、Gazebo、NVIDIA Jetson、Isaac ROS、OpenCV、PyTorch、Open3D、ORB-SLAM3、FAST-LIO、MuJoCo 和 LightNav 社区，以及提供实车记录、复现实验和修订双语讲义的贡献者。
 
----
-
-<div align="center">
-
-**从“看见”到“理解”，从“自主移动”到“自主操作”。**
-
-欢迎 Star、Watch、Fork 和参与共建。
-
-</div>
+[回到顶部 ↑](#移动机器人全栈开发实战) · [案例墙](#案例墙) · [课程目录](#课程目录) · [实验索引](LABS_CN.md)

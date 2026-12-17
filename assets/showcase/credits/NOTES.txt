@@ -1,0 +1,19 @@
+J501 mobile robot course  /  Showcase
+Both Markdown editions use the same WebP recordings. Full-size vln_sim_demo.gif
+and outlook.gif are the original supplied animations. The other clips use
+J501 hardware footage, calibration results and camera comparisons. The lab
+index reuses the course illustrations and recorded teaching examples.
+The physical mapping run, calibration comparison, surround view, gamepad
+drive, parking footage and simulated sofa task are extensions to the course.
+The two SO-101 arms are optional. Their model is based on TheRobotStudio's
+SO-ARM100, revision 385e8d7c68e24945df6c60d9bd68837a4b7411ae.
+https://github.com/TheRobotStudio/SO-ARM100
+Font license notices are included for the labels in the animations.
+The repository has not settled its final license. Check redistribution
+rights for the footage and third-party assets before public release.
+
+The bilingual header places a frame from mobile_car_demo.mp4 (79.50 s)
+in a vector clipping frame. The map and the route use office.pgm and
+global_plan.json from the M6 lidar_workflow validation example. The line
+illustrates the simulation and does not describe the photographed run.
+The map and the lesson dependency diagram serve different purposes.
