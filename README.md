@@ -93,33 +93,39 @@ Choose equipment by lab. M6 runs in simulation, lesson 8.1 works without a mobil
 | Interfaces | CAN-FD, UART or Ethernet for sensors. The chassis driver uses Classic CAN. |
 | Power | Chassis battery and suitable power supplies for each device. Check each input rating. |
 
-### Chassis BOM and prices
+### Chassis BOM
 
-**12 chassis items total USD 268.60 plus CNY 132.11.** These course estimates exclude shipping, taxes, the J501, sensors and optional arms.
+The following prices are reference prices from the source document. They exclude shipping, taxes, import duties, and price fluctuations.
 
-#### Mechanical and electrical parts (USD)
+#### Mechanical and Electrical Components
 
-| Part and size | Qty × unit price | Total |
-| --- | ---: | ---: |
-| DM-H65 hub motor with driver | 2 × 102.00 | 204.00 |
-| 2 in caster | 4 × 1.25 | 5.00 |
-| Linear rail, 10 × 100 mm | 4 × 1.65 | 6.60 |
-| SCS bearing block, 10 mm | 4 × 1.20 | 4.80 |
-| Spring, 1 × 12 × 90 mm | 4 × 0.80 | 3.20 |
-| Li-ion pack, 48 V / 20 Ah | 1 × 45.00 | 45.00 |
+| Component | Model / Specification | Quantity | Reference Unit Price | Reference Total | Purchase Link |
+| --- | --- | ---: | ---: | ---: | --- |
+| Hub motor (with driver) | DM-H65 | 2 | USD 102.00 | USD 204.00 | [Taobao](https://item.taobao.com/item.htm?id=1002963236796) |
+| Caster wheel | 2 in | 4 | USD 1.25 | USD 5.00 | [Taobao](https://item.taobao.com/item.htm?id=983591596145) |
+| Linear shaft guide rail | 10 × 100 mm | 4 | USD 1.65 | USD 6.60 | [Tmall](https://detail.tmall.com/item.htm?id=1059125228704&skuId=6265384679529) |
+| SCS box-type linear bearing block | 10 mm | 4 | USD 1.20 | USD 4.80 | [Tmall](https://detail.tmall.com/item.htm?id=768281961318&skuId=5270283392468) |
+| Compression spring | 1 × 12 × 90 mm | 4 | USD 0.80 | USD 3.20 | [Tmall](https://detail.tmall.com/item.htm?id=681532707350&skuId=5054730067587) |
+| Lithium battery | 48 V, 20 Ah | 1 | USD 45.00 | USD 45.00 | [Taobao](https://item.taobao.com/item.htm?id=742408712433) |
+| Screw and nut set | M5 × 8 | 50 | -- | CNY 3.69 | [Tmall](https://detail.tmall.com/item.htm?id=733911022247) |
+| Screw and nut set | M5 × 16 | 20 | -- | CNY 3.42 | [Tmall](https://detail.tmall.com/item.htm?id=670156781468) |
 
-#### Frame and fasteners (CNY)
+**Reference subtotal: USD 269.60 + CNY 7.11**
 
-The frame uses silver anodized 20-series European aluminum profiles. Each length is for one cut piece. The price covers the entire row.
+#### Aluminum Extrusions and Connectors
 
-| Part and size | Qty | Total |
-| --- | ---: | ---: |
-| 450 mm extrusion | 8 | 50.00 |
-| 490 mm extrusion | 4 | 27.00 |
-| 116 mm extrusion | 8 | 13.00 |
-| 20-series bracket | 50 | 35.00 |
-| M5 × 8 screw and nut set | 50 | 3.69 |
-| M5 × 16 screw and nut set | 20 | 3.42 |
+The source document provides only the following reference totals, not individual unit prices.
+
+| Component | Length | Quantity | Reference Total | Purchase Link |
+| --- | ---: | ---: | ---: | --- |
+| European-standard 20-series silver anodized aluminum extrusion | 450 mm | 8 | CNY 50.00 | [Taobao](https://item.taobao.com/item.htm?id=758268175413) |
+| European-standard 20-series silver anodized aluminum extrusion | 490 mm | 4 | CNY 27.00 | [Taobao](https://item.taobao.com/item.htm?id=758268175413) |
+| European-standard 20-series silver anodized aluminum extrusion | 116 mm | 8 | CNY 13.00 | [Taobao](https://item.taobao.com/item.htm?id=758268175413) |
+| European-standard 20-series corner bracket | Not specified | 50 | CNY 35.00 | [Taobao](https://item.taobao.com/item.htm?id=758268175413) |
+
+**Reference subtotal: CNY 125.00**
+
+> Note: These costs are for reference only. Actual procurement costs depend on purchase-time prices, shipping, and applicable taxes.
 
 #### Chassis layout
 
