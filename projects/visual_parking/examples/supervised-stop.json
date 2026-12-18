@@ -1,0 +1,42 @@
+{
+  "mode": "vision_supervised",
+  "events": [
+    {
+      "time": "14:41:35",
+      "phase": "approach_turn",
+      "message": "泊车启动，入位车头 -2.3°，共 4 段"
+    },
+    {
+      "time": "14:41:43",
+      "phase": "approach_reverse",
+      "message": "进入第 2 段，共 4 段"
+    },
+    {
+      "time": "14:41:47",
+      "phase": "align",
+      "message": "进入第 3 段，共 4 段"
+    },
+    {
+      "time": "14:41:55",
+      "phase": "paused",
+      "message": "停稳后已核对 0/3 张新画面，已停车"
+    },
+    {
+      "time": "14:41:55",
+      "phase": "reverse",
+      "message": "三张停稳新画面已核对保护边，按重算的剩余路线继续"
+    },
+    {
+      "time": "14:42:18",
+      "phase": "paused",
+      "message": "末段进入相机盲区，缺少轮式收尾实测标定，已停车"
+    },
+    {
+      "time": "14:42:42",
+      "phase": "stopped",
+      "message": "已离开泊车控制"
+    }
+  ],
+  "verified": false,
+  "result": "stopped"
+}
