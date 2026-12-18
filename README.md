@@ -16,7 +16,7 @@ Connect a camera and LiDAR with ROS 2, track objects, map a room and navigate it
 
 ## Robot Showcase
 
-| `SIM` [VLN sofa search](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_en_US.md) | `REAL` [SO-101 pick and place](docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_en_US.md) |
+| `SIM` [VLN sofa search](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_en_US.md) | `REAL` [SO-101 pick and place](docs/M09-Robot-Arms/9.1_SO101_Pick_and_Place/README_en_US.md) |
 | :---: | :---: |
 | [![A simulated robot crosses the doorway and approaches the white sofa. Sped up.](assets/showcase/01-vln-sofa.webp)](assets/showcase/originals/vln_sim_demo.gif) | [![One SO-101 arm lifts a toy banana over the fence and places it in the tray.](assets/showcase/07-so101-grasp.gif)](assets/showcase/07-so101-grasp.gif) |
 | `REAL` **[LiDAR mapping](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_en_US.md)** | `REAL` **[Gimbal tracking](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_en_US.md)** |
@@ -32,7 +32,7 @@ Build a mobile robot with **reComputer J501 and ROS 2**. Start by connecting a c
 
 In simulation, pick a destination on the map and watch the robot navigate around obstacles to get there. Then try giving it just one instruction, “Find the refrigerator.” This time, the robot uses its camera to choose a route as it goes.
 
-In [M10](docs/M10-Integrated-Projects/README.md), the robot tackles two physical tasks. It drives up to a fence to pick up an object, then in a separate experiment it lines up with a marked bay and reverses into it.
+In [M9](docs/M09-Robot-Arms/README.md), an SO-101 arm picks up a toy banana and places it in a tray. What happens if you move the banana beyond the gripper’s reach? In [M10](docs/M10-Integrated-Projects/README.md), the base drives closer before the arm takes over. A second project uses surround-view cameras to reverse into a parking bay.
 
 ## Getting Started
 
@@ -59,7 +59,7 @@ The course has **10 modules**. You can get started before you finish building th
 
 ## Course Roadmap
 
-[![Course roadmap. M9 is planned. M10 includes two hardware projects.](assets/showcase/course/roadmap-en.png)](assets/showcase/course/roadmap-en.png)
+[![Course roadmap. M9 covers pick and place. M10 covers mobile manipulation and reverse parking.](assets/showcase/course/roadmap-en.png)](assets/showcase/course/roadmap-en.png)
 
 If you’re new to mobile robotics, start with M1 and follow the solid arrows.
 
@@ -67,7 +67,7 @@ If you’re new to mobile robotics, start with M1 and follow the solid arrows.
 
 ## Course Modules
 
-**32 lessons have English and Chinese entry points.** Open a lesson number for its guide. Lesson 1.3 points to the Jetson introductory course for tool installation.
+**33 lessons have English and Chinese entry points.** Open a lesson number for its guide. Lesson 1.3 points to the Jetson introductory course for tool installation.
 
 | Module | Outcomes and lessons | Status |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ If you’re new to mobile robotics, start with M1 and follow the solid arrows.
 | **[M6 · Navigation](docs/M06-Localization-Navigation-and-Path-Planning/README.md)** | Map, localize and avoid obstacles with Nav2. [6.1 Nav2 setup](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_en_US.md) · [6.2 Path planning](docs/M06-Localization-Navigation-and-Path-Planning/6.2_Global_and_Local_Path_Planning/README_en_US.md) · [6.3 Dynamic obstacles](docs/M06-Localization-Navigation-and-Path-Planning/6.3_Dynamic_Obstacle_Avoidance_and_Pedestrian_Prediction/README_en_US.md) · [6.4 Multi-robot teams](docs/M06-Localization-Navigation-and-Path-Planning/6.4_Multi-Robot_Collaboration_and_Formation_Navigation/README_en_US.md) | Ready |
 | **[M7 · Vision-language navigation](docs/M07-Vision-Language-Navigation/README.md)** | Run a LightNav control loop in MuJoCo. [7.1 VLN basics](docs/M07-Vision-Language-Navigation/7.1_VLN_Fundamentals/README_en_US.md) · [7.2 LightNav](docs/M07-Vision-Language-Navigation/7.2_Semantic_Grounding_and_Learned_VLN/README_en_US.md) · [7.3 Closed-loop control](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_en_US.md) | Ready |
 | **[M8 · Active vision](docs/M08-PTZ-and-Active-Vision/README.md)** | Use image error to steer the gimbal. [8.1 Gimbal tracking](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_en_US.md) · 8.2 Gimbal and base control (in progress) | 8.1 ready |
-| **M9 · Robot arms** | Hand–eye calibration, MoveIt 2, Pinocchio and grasping with GraspNet | Future |
+| **[M9 · Robot arms](docs/M09-Robot-Arms/README.md)** | Locate a grasp point from depth and check gripper reach. [9.1 SO-101 pick and place](docs/M09-Robot-Arms/9.1_SO101_Pick_and_Place/README_en_US.md) | 9.1 ready |
 | **[M10 · Capstone projects](docs/M10-Integrated-Projects/README.md)** | [10.1 Mobile manipulation](docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_en_US.md) · [10.2 Vision-guided reverse parking](docs/M10-Integrated-Projects/10.2_Vision_Based_Parking/README_en_US.md) | Ready |
 
 ## Core Hardware
@@ -151,7 +151,7 @@ The Python SDK uses SocketCAN for differential drive. It includes CLI diagnostic
 
 ## Repository Layout
 
-- `docs/`  —  Lessons and lab notes for M01–M08 and M10
+- `docs/`  —  Lessons and lab notes for M01–M10
 - [`projects/`](projects/)  —  Source code and offline examples for grasping and parking
 - `hardware/bom/`  —  Parts and prices
 - `hardware/cad/`  —  Mechanical design and Onshape assembly

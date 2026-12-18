@@ -8,12 +8,12 @@ In the first project you decide how far the base should move before an arm takes
 
 | [10.1 Mobile manipulation](10.1_Mobile_Manipulation/README_en_US.md) | [10.2 Vision-guided reverse parking](10.2_Vision_Based_Parking/README_en_US.md) |
 | :---: | :---: |
-| ![An SO-101 picks up a toy banana](../../assets/showcase/07-so101-grasp.gif) | ![Supervised reversing and a BEV replay from a separate run](../../assets/showcase/08-visual-parking.gif) |
+| ![The base approaches the fence before the arm reaches out](10.1_Mobile_Manipulation/assets/images/approach.gif) | ![Supervised reversing and a BEV replay from a separate run](../../assets/showcase/08-visual-parking.gif) |
 | [Grasping code and example](../../projects/mobile_manipulation/) | [Parking code and example](../../projects/visual_parking/) |
 
 ## How to study this module
 
-Choose either project. Start with 10.1 if you have worked with object detection, or 10.2 if you have stitched a four-camera surround view. Both offline exercises run on a computer with Python 3.10.
+Choose either project. Start with 10.1 after [9.1 Pick and place](../M09-Robot-Arms/9.1_SO101_Pick_and_Place/README_en_US.md), or 10.2 if you have stitched a four-camera surround view. Both offline exercises run on a computer with Python 3.10.
 
 | Lab | On your computer | On the robot |
 | --- | --- | --- |

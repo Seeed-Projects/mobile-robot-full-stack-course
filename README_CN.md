@@ -16,7 +16,7 @@
 
 ## 案例墙
 
-| `仿真` [VLN 找沙发](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md) | `实拍` [SO-101 机械臂抓取](docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_zh_CN.md) |
+| `仿真` [VLN 找沙发](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md) | `实拍` [SO-101 机械臂抓取](docs/M09-Robot-Arms/9.1_SO101_Pick_and_Place/README_zh_CN.md) |
 | :---: | :---: |
 | [![小车在住宅仿真中穿过房门，确认白色沙发后继续靠近。加速回放。](assets/showcase/01-vln-sofa.webp)](assets/showcase/originals/vln_sim_demo.gif) | [![SO-101 从围栏外夹起香蕉模型，放进车上的收纳盒。](assets/showcase/07-so101-grasp.gif)](assets/showcase/07-so101-grasp.gif) |
 | `实拍` **[激光建图](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)** | `实拍` **[云台跟踪](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_zh_CN.md)** |
@@ -32,7 +32,7 @@
 
 有了地图，你可以在仿真里选一个目的地，看小车怎么绕开障碍物、开到指定位置。你还可以试试不在地图上标出终点，只告诉小车“去找冰箱”，让它根据沿途拍到的画面自己选路。
 
-在 [M10](docs/M10-Integrated-Projects/README_zh_CN.md) 里，你可以跟着实车做两个实验。一个是让小车靠近围栏，伸出机械臂取回物体。另一个是让小车对准地上的车位线，倒车入库。
+在 [M9](docs/M09-Robot-Arms/README_zh_CN.md) 里，你会用 SO-101 机械臂夹起一根香蕉模型，放进收纳盒。把香蕉往远处挪一点，夹爪就够不着了。[M10](docs/M10-Integrated-Projects/README_zh_CN.md) 的第一个实验让小车先开到合适的位置，再伸臂抓取。第二个实验用环视相机帮小车倒车入库。
 
 ## 快速开始
 
@@ -59,7 +59,7 @@
 
 ## 课程路线
 
-[![M1 到 M10 的学习路线。M9 仍在规划中，M10 已有两项实车实验。](assets/showcase/course/roadmap-zh.png)](assets/showcase/course/roadmap-zh.png)
+[![M1 到 M10 的学习路线。M9 学习机械臂抓取，M10 练习移动抓取和倒车入库。](assets/showcase/course/roadmap-zh.png)](assets/showcase/course/roadmap-zh.png)
 
 第一次接触移动机器人，建议从 M1 开始，顺着图里的实线箭头学。
 
@@ -67,7 +67,7 @@
 
 ## 课程目录
 
-**32 节课提供中英双语入口。** 点击课号直接阅读讲义。1.3 会引导你到 Jetson 基础课程安装常用工具。
+**33 节课提供中英双语入口。** 点击课号直接阅读讲义。1.3 会引导你到 Jetson 基础课程安装常用工具。
 
 | 课程模块 | 实验目标与讲义 | 进度 |
 | --- | --- | --- |
@@ -79,7 +79,7 @@
 | **[M6 自主导航](docs/M06-Localization-Navigation-and-Path-Planning/README_zh_CN.md)** | 用 Nav2 建图、定位和绕障。 [6.1 Nav2 配置](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_zh_CN.md) · [6.2 路径规划](docs/M06-Localization-Navigation-and-Path-Planning/6.2_Global_and_Local_Path_Planning/README_zh_CN.md) · [6.3 动态避障](docs/M06-Localization-Navigation-and-Path-Planning/6.3_Dynamic_Obstacle_Avoidance_and_Pedestrian_Prediction/README_zh_CN.md) · [6.4 多机编队](docs/M06-Localization-Navigation-and-Path-Planning/6.4_Multi-Robot_Collaboration_and_Formation_Navigation/README_zh_CN.md) | 可学 |
 | **[M7 视觉语言导航 VLN](docs/M07-Vision-Language-Navigation/README_zh_CN.md)** | 在 MuJoCo 中运行 LightNav 闭环控制。 [7.1 VLN 基础](docs/M07-Vision-Language-Navigation/7.1_VLN_Fundamentals/README_zh_CN.md) · [7.2 LightNav 原理](docs/M07-Vision-Language-Navigation/7.2_Semantic_Grounding_and_Learned_VLN/README_zh_CN.md) · [7.3 闭环控制](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md) | 可学 |
 | **[M8 主动视觉](docs/M08-PTZ-and-Active-Vision/README_zh_CN.md)** | 用检测框误差控制双轴云台。 [8.1 云台目标跟踪](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_zh_CN.md) · 8.2 云台与底盘协同（编写中） | M8.1 |
-| **M9 机械臂操作** | 手眼标定、MoveIt 2、Pinocchio 与 GraspNet 抓取 | 计划 |
+| **[M9 机械臂操作](docs/M09-Robot-Arms/README_zh_CN.md)** | 用深度图确定抓取点，检查夹爪能否够到目标。 [9.1 SO-101 抓取与放置](docs/M09-Robot-Arms/9.1_SO101_Pick_and_Place/README_zh_CN.md) | 9.1 可学 |
 | **[M10 综合项目](docs/M10-Integrated-Projects/README_zh_CN.md)** | [10.1 移动底盘与机械臂协同抓取](docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_zh_CN.md) · [10.2 基于环视视觉的倒车入库](docs/M10-Integrated-Projects/10.2_Vision_Based_Parking/README_zh_CN.md) | 可学 |
 
 ## 核心硬件
@@ -152,7 +152,7 @@ Python SDK 通过 SocketCAN 控制差速底盘，提供命令行诊断、WebUI �
 
 ## 仓库结构
 
-- `docs/`  —  M01 至 M08、M10 的讲义与实验记录
+- `docs/`  —  M01 至 M10 的讲义与实验记录
 - [`projects/`](projects/)  —  机械臂抓取和视觉倒车的源码与离线样例
 - `hardware/bom/`  —  物料与参考价格
 - `hardware/cad/`  —  机械设计与 Onshape 装配图

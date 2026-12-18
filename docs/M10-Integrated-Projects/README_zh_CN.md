@@ -8,12 +8,12 @@
 
 | [10.1 移动底盘与机械臂协同抓取](10.1_Mobile_Manipulation/README_zh_CN.md) | [10.2 基于环视视觉的倒车入库](10.2_Vision_Based_Parking/README_zh_CN.md) |
 | :---: | :---: |
-| ![SO-101 取回香蕉模型](../../assets/showcase/07-so101-grasp.gif) | ![现场监护下倒车，右侧为另一次实验的环视回放](../../assets/showcase/08-visual-parking.gif) |
+| ![小车靠近围栏后伸臂](10.1_Mobile_Manipulation/assets/images/approach.gif) | ![现场监护下倒车，右侧为另一次实验的环视回放](../../assets/showcase/08-visual-parking.gif) |
 | [抓取源码与离线样例](../../projects/mobile_manipulation/) | [倒车源码与离线样例](../../projects/visual_parking/) |
 
 ## 如何学习本模块
 
-两节课可以分开做。熟悉目标检测的同学可以从 10.1 开始。做过四路相机拼接的同学可以直接读 10.2。两节课都提供离线样例，在电脑上安装 Python 3.10 就能跟着做。
+两节课可以分开做。做过 [9.1 机械臂抓取](../M09-Robot-Arms/9.1_SO101_Pick_and_Place/README_zh_CN.md) 后，可以接着做 10.1。做过四路相机拼接的同学可以直接读 10.2。两节课都提供离线样例，在电脑上安装 Python 3.10 就能跟着做。
 
 | 实验 | 在电脑上练习 | 实车需要的设备 |
 | --- | --- | --- |

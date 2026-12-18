@@ -1,6 +1,6 @@
 # Mobile manipulation with SO-101
 
-[10.1 English](../../docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_en_US.md) · [中文讲义](../../docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_zh_CN.md) · [All projects](../)
+[9.1 English](../../docs/M09-Robot-Arms/9.1_SO101_Pick_and_Place/README_en_US.md) · [9.1 中文](../../docs/M09-Robot-Arms/9.1_SO101_Pick_and_Place/README_zh_CN.md) · [10.1 English](../../docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_en_US.md) · [10.1 中文](../../docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_zh_CN.md) · [All projects](../)
 
 ## Offline lab
 
@@ -10,6 +10,19 @@ Run from this directory on a computer with Python 3.10. Use a fresh virtual envi
 python3.10 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt pytest
+```
+
+### 9.1 · Check arm reach
+
+[arm_only.py](scripts/arm_only.py) checks three left-arm poses from a corrected target in metres, without starting the app or connecting to a chassis. Try `python scripts/arm_only.py --xyz 0.90 0.14 0.05` to see the first check fail.
+
+```bash
+python scripts/arm_only.py
+```
+
+### 10.1 · Replay the approach and inspect the simulator
+
+```bash
 python scripts/replay.py
 python -m pytest -q tests
 bash scripts/start.sh
