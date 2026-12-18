@@ -8,7 +8,7 @@
 
 [![Status • Work in Progress](assets/showcase/course/status.svg)](#课程目录) [![Platform • reComputer J501](assets/showcase/course/platform.svg)](#核心硬件) [![JetPack • 6.2](assets/showcase/course/jetpack.svg)](docs/M01-Platform-and-Dev-Environment/1.2_System_Flashing_and_Basic_Configuration/README_zh_CN.md) [![ROS 2 • Humble](assets/showcase/course/ros.svg)](docs/M01-Platform-and-Dev-Environment/1.4_Getting_Started_with_ROS2_Humble/README_zh_CN.md) [![License • TBD](assets/showcase/course/license.svg)](#开源许可)
 
-**中文** · [English](README.md) · [上手](#快速开始) · [路线](#课程路线) · [目录](#课程目录) · [硬件](#核心硬件) · [实验](LABS_CN.md)
+**中文** · [English](README.md) · [上手](#快速开始) · [路线](#课程路线) · [目录](#课程目录) · [硬件](#核心硬件) · [实验](LABS_CN.md) · [YouTube 视频合集](https://www.youtube.com/playlist?list=PLKtFIhq2blJk)
 
 </div>
 
@@ -16,21 +16,23 @@
 
 ## 案例墙
 
-| `仿真` [VLN 找沙发](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md) | `三维` [双臂车装配](#小车最新进展) |
+| `仿真` [VLN 找沙发](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md) | `实拍` [SO-101 机械臂抓取](docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_zh_CN.md) |
 | :---: | :---: |
-| [![小车在住宅仿真中穿过房门，确认白色沙发后继续靠近。加速回放。](assets/showcase/01-vln-sofa.webp)](assets/showcase/originals/vln_sim_demo.gif) | [![从 J501 主控拆解到车架、电池、传感器和两台选配 SO-101 机械臂。](assets/showcase/02-j501-assembly.webp)](assets/showcase/originals/outlook.gif) |
+| [![小车在住宅仿真中穿过房门，确认白色沙发后继续靠近。加速回放。](assets/showcase/01-vln-sofa.webp)](assets/showcase/originals/vln_sim_demo.gif) | [![SO-101 从围栏外夹起香蕉模型，放进车上的收纳盒。](assets/showcase/07-so101-grasp.gif)](assets/showcase/07-so101-grasp.gif) |
 | `实拍` **[激光建图](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_zh_CN.md)** | `实拍` **[云台跟踪](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_zh_CN.md)** |
 | [![实车穿过工位，左上角的激光栅格地图随车更新。](assets/showcase/03-lidar-mapping.webp)](assets/showcase/03-lidar-mapping.webp) | [![双轴云台跟随移动的香蕉，右上角显示车载画面和检测框。](assets/showcase/04-gimbal-tracking.webp)](assets/showcase/04-gimbal-tracking.webp) |
 | `回放` **[双摄标定](docs/M02-Fundamentals-of-Vision-Systems/2.3_Camera_Calibration/README_zh_CN.md)** | `实拍` **[BEV 环视](docs/M02-Fundamentals-of-Vision-Systems/2.4_Multi-Camera_BEV_Stitching/README_zh_CN.md)** |
 | [![同一对车头实拍图中，两版检测算法找到的共同角点从 13 个增加到 28 个。](assets/showcase/05-stereo-matches.webp)](assets/showcase/05-stereo-matches.webp) | [![有人从静止的小车旁经过。左侧 V1.3 和右侧 V1.4 处理同一组四路鱼眼画面。](assets/showcase/06-surround-view.webp)](assets/showcase/06-surround-view.webp) |
-| `实拍` **[手柄驾驶](hardware/robot_drivers/README.md)** | `实拍` **[视觉泊车](docs/M02-Fundamentals-of-Vision-Systems/2.4_Multi-Camera_BEV_Stitching/README_zh_CN.md)** |
-| [![操作员用手柄控制双臂小车转向，机械臂保持收拢。](assets/showcase/07-teleoperation.webp)](assets/showcase/07-teleoperation.webp) | [![环视界面的车位框与实车倒车片段，操作员在场。](assets/showcase/08-parking.webp)](assets/showcase/08-parking.webp) |
+| `三维` **[双臂车装配](#小车最新进展)** | `实拍` **[视觉倒车入库](docs/M10-Integrated-Projects/10.2_Vision_Based_Parking/README_zh_CN.md)** |
+| [![从 J501 主控拆解到车架、电池、传感器和两台选配 SO-101 机械臂。](assets/showcase/02-j501-assembly.webp)](assets/showcase/originals/outlook.gif) | [![左侧为现场监护下的实车倒车，右侧为另一次实验的环视回放。](assets/showcase/08-visual-parking.gif)](assets/showcase/08-visual-parking.gif) |
 
 ## 项目概览
 
 这门课带你用 **reComputer J501 和 ROS 2** 搭一台移动机器人。你会先接好相机和激光雷达，学着识别画面里的物体，再让小车边走边画出房间的地图。
 
 有了地图，你可以在仿真里选一个目的地，看小车怎么绕开障碍物、开到指定位置。你还可以试试不在地图上标出终点，只告诉小车“去找冰箱”，让它根据沿途拍到的画面自己选路。
+
+在 [M10](docs/M10-Integrated-Projects/README_zh_CN.md) 里，你可以跟着实车做两个实验。一个是让小车靠近围栏，伸出机械臂取回物体。另一个是让小车对准地上的车位线，倒车入库。
 
 ## 快速开始
 
@@ -57,7 +59,7 @@
 
 ## 课程路线
 
-[![M1 到 M10 的先修关系。M6 是 M7 的可选导航背景，M9 和 M10 为规划内容。](assets/showcase/course/roadmap-zh.png)](assets/showcase/course/roadmap-zh.png)
+[![M1 到 M10 的学习路线。M9 仍在规划中，M10 已有两项实车实验。](assets/showcase/course/roadmap-zh.png)](assets/showcase/course/roadmap-zh.png)
 
 第一次接触移动机器人，建议从 M1 开始，顺着图里的实线箭头学。
 
@@ -65,7 +67,7 @@
 
 ## 课程目录
 
-**30 节课提供中英双语入口。** 点击课号直接阅读讲义。1.3 会引导你到 Jetson 基础课程安装常用工具。
+**32 节课提供中英双语入口。** 点击课号直接阅读讲义。1.3 会引导你到 Jetson 基础课程安装常用工具。
 
 | 课程模块 | 实验目标与讲义 | 进度 |
 | --- | --- | --- |
@@ -78,7 +80,7 @@
 | **[M7 视觉语言导航 VLN](docs/M07-Vision-Language-Navigation/README_zh_CN.md)** | 在 MuJoCo 中运行 LightNav 闭环控制。 [7.1 VLN 基础](docs/M07-Vision-Language-Navigation/7.1_VLN_Fundamentals/README_zh_CN.md) · [7.2 LightNav 原理](docs/M07-Vision-Language-Navigation/7.2_Semantic_Grounding_and_Learned_VLN/README_zh_CN.md) · [7.3 闭环控制](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_zh_CN.md) | 可学 |
 | **[M8 主动视觉](docs/M08-PTZ-and-Active-Vision/README_zh_CN.md)** | 用检测框误差控制双轴云台。 [8.1 云台目标跟踪](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_zh_CN.md) · 8.2 云台与底盘协同（编写中） | M8.1 |
 | **M9 机械臂操作** | 手眼标定、MoveIt 2、Pinocchio 与 GraspNet 抓取 | 计划 |
-| **M10 综合项目** | 巡检、BEV 与 3DGS、语言导航和语义抓取 | 计划 |
+| **[M10 综合项目](docs/M10-Integrated-Projects/README_zh_CN.md)** | [10.1 移动底盘与机械臂协同抓取](docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_zh_CN.md) · [10.2 基于环视视觉的倒车入库](docs/M10-Integrated-Projects/10.2_Vision_Based_Parking/README_zh_CN.md) | 可学 |
 
 ## 核心硬件
 
@@ -140,7 +142,7 @@
 | :---: | :---: |
 | ![装有相机、雷达及两台 SO-101 的 VLN 仿真整车](assets/showcase/hardware/vln-assembly.png) | ![两台 SO-101 收拢时的底盘和车顶布局](assets/showcase/hardware/vln-side.png) |
 
-**实车**　小车已经装上两台 SO-101 机械臂，可以用手柄驾驶。四路鱼眼相机的画面也能拼成一张俯视图。
+**实车**　小车装有两台 SO-101 机械臂。抓取时，底盘先靠近目标，再由一只机械臂把物体放进车上的收纳盒。倒车时，四路鱼眼相机拼出的俯视图能帮助小车对准车位。[查看两项实车实验](docs/M10-Integrated-Projects/README_zh_CN.md)
 
 ### DM-H65 底盘 Python SDK
 
@@ -150,13 +152,14 @@ Python SDK 通过 SocketCAN 控制差速底盘，提供命令行诊断、WebUI �
 
 ## 仓库结构
 
-- `docs/`  —  M01 至 M08 的讲义、代码和实验记录
+- `docs/`  —  M01 至 M08、M10 的讲义与实验记录
+- [`projects/`](projects/)  —  机械臂抓取和视觉倒车的源码与离线样例
 - `hardware/bom/`  —  物料与参考价格
 - `hardware/cad/`  —  机械设计与 Onshape 装配图
 - `hardware/robot_drivers/`  —  底盘 SDK、WebUI 与示例
 - `assets/`  —  课程配图、案例动图与路线图
 - `README.md` · `README_CN.md`  —  中英文课程首页
-- `LABS.md` · `LABS_CN.md`  —  17 个实验的独立索引
+- `LABS.md` · `LABS_CN.md`  —  18 个实验的独立索引
 - `CONTRIBUTING.md` · `LICENSE`  —  参与方式与许可说明
 
 ## 适合人群与前置知识

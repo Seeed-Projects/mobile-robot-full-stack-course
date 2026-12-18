@@ -2,7 +2,7 @@
 
 [← 回到案例墙](README_CN.md#案例墙) · **中文** · [English](LABS.md)
 
-[视觉系统](#视觉系统) · [AI 感知](#ai-感知) · [建图与定位](#建图与定位) · [路径规划](#路径规划) · [视觉语言导航](#视觉语言导航)
+[视觉系统](#视觉系统) · [AI 感知](#ai-感知) · [建图与定位](#建图与定位) · [路径规划](#路径规划) · [视觉语言导航](#视觉语言导航) · [底盘控制](#底盘控制)
 
 点标题进入课程，点动图查看细节。
 
@@ -68,5 +68,13 @@
 [![合成局部轨迹](assets/showcase/labs/20-trajectory.webp)](assets/showcase/labs/20-trajectory.webp)
 
 `原理动画` 每次转弯都改变下一步的前进方向。
+
+## 底盘控制
+
+**[手柄驾驶](hardware/robot_drivers/README.md)**
+
+[![操作员用手柄控制小车转向](assets/showcase/07-teleoperation.webp)](assets/showcase/07-teleoperation.webp)
+
+`实拍` 观察左右驱动轮的转速变化，以及小车转弯时车头的朝向。
 
 [回到索引顶部](#移动机器人实验索引) · [回到案例墙](README_CN.md#案例墙)

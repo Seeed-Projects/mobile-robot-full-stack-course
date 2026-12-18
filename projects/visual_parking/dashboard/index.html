@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Jetson 泊车感知台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><div class="brand-name">泊车感知台</div><small>JETSON · J501</small></div></div>
+    <div class="top-right">
+      <span class="chip" id="top-bev"><span class="dot"></span>BEV 等待数据</span>
+      <span class="chip" id="top-lidar"><span class="dot"></span>MID-360 等待数据</span>
+      <span class="readonly">静态验收</span>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1>泊车环视</h1><p id="parking-intro">车位框和倒车路线叠在实拍 BEV 上。</p></div>
+      <a class="button" href="/api/report" download>下载当前报告</a>
+    </div>
+    <div class="columns">
+      <section class="panel vision">
+        <div class="panel-head"><div><h2 id="parking-view-heading">视觉环视</h2><p id="video-detail">等待工作台图像</p></div><span id="live-chip" class="chip"><span class="dot"></span>等待数据</span></div>
+        <div class="view-tabs" role="group" aria-label="BEV 视图">
+          <button type="button" data-scene="fusion" aria-pressed="true">实时同屏</button>
+          <button type="button" data-scene="live" aria-pressed="false">原始图与验尺</button>
+          <button type="button" data-scene="coverage" aria-pressed="false">覆盖掩码</button>
+        </div>
+        <div class="vision-stage">
+          <div class="canvas-shell">
+            <canvas id="view" width="600" height="600" aria-label="BEV 环视画面、实车车身、车位框和点云"></canvas>
+            <div class="camera-tag" id="video-label">实时预览</div>
+          </div>
+        </div>
+        <div id="fusion-details" class="fusion-details">
+          <div class="metrics-row fusion-metrics" id="radar-metrics">
+            <div><span>框内近地面回波</span><strong id="fusion-ground">—</strong></div>
+            <div><span>框内离地候选</span><strong id="fusion-raised">—</strong></div>
+            <div><span>车位占用结论</span><strong id="fusion-occupancy">未知</strong></div>
+          </div>
+          <div class="legend fusion-legend" id="radar-legend"><span><i class="purple"></i>识别车位框</span><span><i class="fusion-outside"></i>雷达点云</span><span><i class="teal"></i>框内近地面</span><span><i class="amber"></i>框内离地候选</span></div>
+          <p class="note" id="fusion-note">等待取数。</p>
+          <p class="note" id="ray-evidence">点云地面投影上限 1.0 m。</p>
+          <details id="fusion-demo-menu">
+            <summary>纸箱占用演示</summary>
+            <div class="controls fusion-controls" role="group" aria-label="纸箱占用演示">
+              <button type="button" data-fusion="live" aria-pressed="true">返回实时</button>
+              <button type="button" data-fusion="inside" aria-pressed="false">模拟纸箱在框内</button>
+              <button type="button" data-fusion="outside" aria-pressed="false">模拟纸箱移出</button>
+            </div>
+          </details>
+        </div>
+        <div class="metrics-row" id="vision-metrics">
+          <div><span>画面序号</span><strong id="frame-seq">—</strong></div>
+          <div><span>预览帧率</span><strong id="camera-rate">—</strong></div>
+        </div>
+        <div class="controls" id="vision-controls">
+          <button id="freeze" type="button">定格画面</button>
+        </div>
+        <div class="legend" id="bev-legend" hidden></div>
+      </section>
+      <div class="right-stack">
+        <section class="panel sim" id="parking-sim">
+          <div class="panel-head"><div><h2>倒库路线</h2><p id="sim-source">等待实测车位角点</p></div><span class="chip" id="sim-state">等待角点</span></div>
+          <label class="start-confirm" id="parking-heading-label">入位后车头朝向
+            <select id="parking-heading">
+              <option value="auto">自动识别</option><option value="up">朝画面上方</option>
+              <option value="down">朝画面下方</option><option value="left">朝画面左侧</option>
+              <option value="right">朝画面右侧</option>
+            </select>
+          </label>
+          <div class="sim-facts">
+            <div><span>跟踪角点</span><strong id="sim-corners">—</strong></div>
+            <div><span>实测宽度</span><strong id="sim-width">67 cm</strong></div>
+            <div><span>实测深度</span><strong id="sim-depth">67 cm</strong></div>
+          </div>
+          <div class="sim-timeline"><progress id="sim-progress" max="100" value="0" aria-label="模拟进度"></progress><output id="sim-percent">0%</output></div>
+          <div class="controls sim-actions">
+            <button id="sim-replay" type="button" disabled>播放预演</button>
+            <button id="sim-pause" type="button" disabled>暂停</button>
+          </div>
+          <div class="legend sim-legend"><span><i class="purple"></i>黑线实测角</span><span><i class="sim-dash"></i>推算车位</span><span><i class="amber"></i>移至对正点</span><span><i class="teal"></i>倒车入位</span></div>
+          <p class="note" id="sim-note">画面上的路线按 BEV 名义比例和实测车体计算。</p>
+          <div class="start-gate">
+            <div class="start-heading"><h2>真车倒库</h2><span class="chip warn" id="start-gate-state">启动锁定</span></div>
+            <label class="start-confirm">检查方式 <select id="parking-mode"><option value="vision_supervised" selected>视觉泊车 · 现场监护</option><option value="radar_assisted">雷达辅助</option></select></label>
+            <p id="vision-mode-note" class="preflight-result">按当前车姿规划挪车、转向和倒车入位。</p>
+            <button id="slot-preflight" type="button">检查车位占用</button>
+            <p id="slot-preflight-result" class="preflight-result" role="status">每次启动前取新的雷达帧检查车位。</p>
+            <div class="controls">
+              <input id="parking-code" type="password" aria-label="车端控制码" placeholder="车端控制码" autocomplete="off">
+              <button id="parking-acquire" type="button">接管泊车</button>
+              <button id="parking-reset" type="button" disabled>确认安全并复位</button>
+              <button id="parking-estop" type="button" disabled style="color:#ff9090;border-color:#a85050">急停</button>
+              <button id="parking-release" type="button" disabled>释放控制</button>
+            </div>
+            <p class="note" id="parking-control-status" role="status"></p>
+            <details open>
+              <summary>倒车执行日志</summary>
+              <ol id="parking-execution-log"><li>等待泊车任务</li></ol>
+            </details>
+            <label class="toggle start-confirm"><input id="confirm-clear" type="checkbox"> 我已确认路线周围无人员和障碍物</label>
+            <button id="parking-start" type="button" disabled aria-describedby="start-blockers">确认安全并开始倒车</button>
+            <div class="controls" aria-label="低速手动驾驶，按住运动，松手停车">
+              <button type="button" data-jog="forward" disabled>按住前进</button>
+              <button type="button" data-jog="reverse" disabled>按住后退</button>
+              <button type="button" data-jog="left" disabled>按住左转</button>
+              <button type="button" data-jog="right" disabled>按住右转</button>
+            </div>
+            <ul id="start-blockers" aria-live="polite"><li>正在核对实车状态</li></ul>
+          </div>
+          <div class="sim-facts vehicle-facts">
+            <div><span>局部航向</span><strong id="body-yaw">—</strong></div>
+            <div><span>横滚 / 俯仰</span><strong id="body-tilt">—</strong></div>
+            <div><span>车体尺寸 (cm)</span><strong id="body-size">49 × 49 × 26</strong></div>
+          </div>
+          <p class="note" id="body-source">等待轮式里程计和 MID-360 IMU。</p>
+          <div class="sim-facts vehicle-facts" id="radar-stats">
+            <div><span>轨迹净空</span><strong id="path-clearance">未知</strong></div>
+            <div><span>近场孤点已隐藏</span><strong id="noise-count">—</strong></div>
+            <div><span>车身回波已隐藏</span><strong id="self-count">—</strong></div>
+          </div>
+        </section>
+        <section class="panel qa">
+          <div class="panel-head"><div><h2>米制验收</h2><p id="qa-revision">等待原标定会话</p></div><span class="chip" id="qa-chip">待获取</span></div>
+          <div class="sim-facts vehicle-facts">
+            <div><span>实拍投影宽度</span><strong id="slot-bev-width">—</strong></div>
+            <div><span>卷尺宽度</span><strong>67 cm</strong></div>
+            <div><span>投影差值</span><strong id="slot-width-error">—</strong></div>
+          </div>
+          <p class="note">双角宽度仅用于现场验尺。局部对齐需另布地面测点，并保留独立检查点。</p>
+          <div class="cover">
+            <div class="cover-title"><span>车身外 1 m 的已验证覆盖</span><strong id="coverage-num">—</strong></div>
+            <div class="coverbar" id="coverbar" aria-label="覆盖分区"></div>
+            <div class="cover-sub"><span id="unknown-num">—</span><span id="preview-num">—</span></div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <caption class="sr-only">保留参考点的四面独立验尺</caption>
+              <thead><tr><th scope="col">方向</th><th scope="col">绝对 P95</th><th scope="col">比例误差</th><th scope="col">拼缝 P95</th><th scope="col">结论</th></tr></thead>
+              <tbody id="qa-rows"><tr><td colspan="5">等待工作台验尺数据</td></tr></tbody>
+            </table>
+          </div>
+          <p class="note" id="qa-limits">验收门槛来自现有工作台。</p>
+          <details>
+            <summary>候选修正回放</summary>
+            <p class="replay-note">用三面拟合平面校正，留一面独立检验。此结果不改变实时投影。</p>
+            <ul id="offline-checks" class="offline-checks"></ul>
+          </details>
+          <details>
+            <summary>现场验尺记录</summary>
+            <div class="ruler">
+              <label>卷尺实测距离（mm）<input id="truth-mm" type="number" min="1" max="6000" step="1" placeholder="填写实测值"></label>
+              <button id="ruler-start" type="button">选取 A、B</button>
+              <p id="ruler-result" aria-live="polite">定格当前 BEV 后，在同一平面选两个实测参考点。</p>
+              <button id="ruler-save" type="button" disabled>记录到本机</button>
+              <ul id="measurements"></ul>
+            </div>
+          </details>
+        </section>
+        <section class="panel lidar" id="radar-panel">
+          <div class="panel-head"><div><h2>MID-360 点云</h2><p id="cloud-info">等待实时帧</p></div>
+          <div class="view-tabs compact" role="group" aria-label="点云视角"><button data-cloud="3d" aria-pressed="true">3D</button><button data-cloud="top" aria-pressed="false">俯视</button></div></div>
+          <div class="lidar-stage"><canvas id="cloud" width="640" height="340" aria-label="雷达点云，拖动旋转"></canvas><span class="cloud-label" id="cloud-label">等待点云</span></div>
+          <div class="controls cloud-controls">
+            <label>点云半径 <select id="opt-radius"><option value="2">2 m</option><option value="4" selected>4 m</option><option value="8">8 m</option></select></label>
+            <label>坐标 <select id="opt-frame"><option value="sensor">雷达</option><option value="body">车体</option></select></label>
+            <label>着色 <select id="opt-color"><option value="height">高度</option><option value="intensity">反射强度</option></select></label>
+            <button id="reset-cloud" type="button">重置视角</button>
+          </div>
+          <div class="metrics-row lidar-metrics">
+            <div><span>平面候选高度</span><strong id="floor-height">—</strong></div>
+            <div><span>地面倾斜</span><strong id="floor-tilt">—</strong></div>
+            <div><span>拟合残差 P95</span><strong id="floor-residual">—</strong></div>
+          </div>
+          <p class="note" id="mount-note">等待雷达安装 TF。</p>
+          <p class="note" id="floor-note">地面诊断等待点云。横纵安装偏移与航向需要独立测量。</p>
+        </section>
+      </div>
+    </div>
+    <footer><span>检查数据来自 Jetson 局域网</span><span id="sync-time">等待首帧</span></footer>
+  </main>
+</body>
+</html>

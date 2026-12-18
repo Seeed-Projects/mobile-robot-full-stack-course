@@ -8,7 +8,7 @@ Connect a camera and LiDAR with ROS 2, track objects, map a room and navigate it
 
 [![Status • Work in Progress](assets/showcase/course/status.svg)](#course-modules) [![Platform • reComputer J501](assets/showcase/course/platform.svg)](#core-hardware) [![JetPack • 6.2](assets/showcase/course/jetpack.svg)](docs/M01-Platform-and-Dev-Environment/1.2_System_Flashing_and_Basic_Configuration/README_en_US.md) [![ROS 2 • Humble](assets/showcase/course/ros.svg)](docs/M01-Platform-and-Dev-Environment/1.4_Getting_Started_with_ROS2_Humble/README_en_US.md) [![License • TBD](assets/showcase/course/license.svg)](#open-source-license)
 
-**English** · [中文](README_CN.md) · [Start here](#getting-started) · [Roadmap](#course-roadmap) · [Curriculum](#course-modules) · [Hardware](#core-hardware) · [Labs](LABS.md)
+**English** · [中文](README_CN.md) · [Start here](#getting-started) · [Roadmap](#course-roadmap) · [Curriculum](#course-modules) · [Hardware](#core-hardware) · [Labs](LABS.md) · [YouTube playlist](https://www.youtube.com/playlist?list=PLKtFIhq2blJk)
 
 </div>
 
@@ -16,21 +16,23 @@ Connect a camera and LiDAR with ROS 2, track objects, map a room and navigate it
 
 ## Robot Showcase
 
-| `SIM` [VLN sofa search](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_en_US.md) | `3D` [J501 assembly](#robot-updates) |
+| `SIM` [VLN sofa search](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_en_US.md) | `REAL` [SO-101 pick and place](docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_en_US.md) |
 | :---: | :---: |
-| [![A simulated robot crosses the doorway and approaches the white sofa. Sped up.](assets/showcase/01-vln-sofa.webp)](assets/showcase/originals/vln_sim_demo.gif) | [![The J501, chassis, battery, sensors and two optional SO-101 arms come together.](assets/showcase/02-j501-assembly.webp)](assets/showcase/originals/outlook.gif) |
+| [![A simulated robot crosses the doorway and approaches the white sofa. Sped up.](assets/showcase/01-vln-sofa.webp)](assets/showcase/originals/vln_sim_demo.gif) | [![One SO-101 arm lifts a toy banana over the fence and places it in the tray.](assets/showcase/07-so101-grasp.gif)](assets/showcase/07-so101-grasp.gif) |
 | `REAL` **[LiDAR mapping](docs/M06-Localization-Navigation-and-Path-Planning/6.1_Nav2_Setup_and_Configuration/README_en_US.md)** | `REAL` **[Gimbal tracking](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_en_US.md)** |
 | [![The occupancy grid updates as the robot drives between desks.](assets/showcase/03-lidar-mapping.webp)](assets/showcase/03-lidar-mapping.webp) | [![A pan-tilt camera tracks a moving banana. The inset shows the detection box.](assets/showcase/04-gimbal-tracking.webp)](assets/showcase/04-gimbal-tracking.webp) |
 | `REPLAY` **[Stereo matching](docs/M02-Fundamentals-of-Vision-Systems/2.3_Camera_Calibration/README_en_US.md)** | `REAL` **[Surround view](docs/M02-Fundamentals-of-Vision-Systems/2.4_Multi-Camera_BEV_Stitching/README_en_US.md)** |
 | [![Two detectors match 13 and 28 shared corners on the same pair of front camera images.](assets/showcase/05-stereo-matches.webp)](assets/showcase/05-stereo-matches.webp) | [![A person passes a parked robot. Two stitching versions use the same four camera feeds.](assets/showcase/06-surround-view.webp)](assets/showcase/06-surround-view.webp) |
-| `REAL` **[Gamepad control](hardware/robot_drivers/README_EN.md)** | `REAL` **[Parking assist](docs/M02-Fundamentals-of-Vision-Systems/2.4_Multi-Camera_BEV_Stitching/README_en_US.md)** |
-| [![An operator steers the robot with a gamepad while both arms remain folded.](assets/showcase/07-teleoperation.webp)](assets/showcase/07-teleoperation.webp) | [![Parking bay overlay and a supervised reversing maneuver.](assets/showcase/08-parking.webp)](assets/showcase/08-parking.webp) |
+| `3D` **[J501 assembly](#robot-updates)** | `REAL` **[Vision-guided reversing](docs/M10-Integrated-Projects/10.2_Vision_Based_Parking/README_en_US.md)** |
+| [![The J501, chassis, battery, sensors and two optional SO-101 arms come together.](assets/showcase/02-j501-assembly.webp)](assets/showcase/originals/outlook.gif) | [![Supervised reversing next to a BEV replay from a separate run.](assets/showcase/08-visual-parking.gif)](assets/showcase/08-visual-parking.gif) |
 
 ## Project Overview
 
 Build a mobile robot with **reComputer J501 and ROS 2**. Start by connecting a camera and a LiDAR sensor. Then teach the robot to recognize objects and map a room as it moves.
 
 In simulation, pick a destination on the map and watch the robot navigate around obstacles to get there. Then try giving it just one instruction, “Find the refrigerator.” This time, the robot uses its camera to choose a route as it goes.
+
+In [M10](docs/M10-Integrated-Projects/README.md), the robot tackles two physical tasks. It drives up to a fence to pick up an object, then in a separate experiment it lines up with a marked bay and reverses into it.
 
 ## Getting Started
 
@@ -57,7 +59,7 @@ The course has **10 modules**. You can get started before you finish building th
 
 ## Course Roadmap
 
-[![Module dependencies from M1 to M10. Navigation is optional for M7. Dashed boxes show planned modules.](assets/showcase/course/roadmap-en.png)](assets/showcase/course/roadmap-en.png)
+[![Course roadmap. M9 is planned. M10 includes two hardware projects.](assets/showcase/course/roadmap-en.png)](assets/showcase/course/roadmap-en.png)
 
 If you’re new to mobile robotics, start with M1 and follow the solid arrows.
 
@@ -65,7 +67,7 @@ If you’re new to mobile robotics, start with M1 and follow the solid arrows.
 
 ## Course Modules
 
-**30 lessons have English and Chinese entry points.** Open a lesson number for its guide. Lesson 1.3 points to the Jetson introductory course for tool installation.
+**32 lessons have English and Chinese entry points.** Open a lesson number for its guide. Lesson 1.3 points to the Jetson introductory course for tool installation.
 
 | Module | Outcomes and lessons | Status |
 | --- | --- | --- |
@@ -78,7 +80,7 @@ If you’re new to mobile robotics, start with M1 and follow the solid arrows.
 | **[M7 · Vision-language navigation](docs/M07-Vision-Language-Navigation/README.md)** | Run a LightNav control loop in MuJoCo. [7.1 VLN basics](docs/M07-Vision-Language-Navigation/7.1_VLN_Fundamentals/README_en_US.md) · [7.2 LightNav](docs/M07-Vision-Language-Navigation/7.2_Semantic_Grounding_and_Learned_VLN/README_en_US.md) · [7.3 Closed-loop control](docs/M07-Vision-Language-Navigation/7.3_From_Navigation_Prediction_to_Closed_Loop_Control/README_en_US.md) | Ready |
 | **[M8 · Active vision](docs/M08-PTZ-and-Active-Vision/README.md)** | Use image error to steer the gimbal. [8.1 Gimbal tracking](docs/M08-PTZ-and-Active-Vision/8.1_Gimbal_Motor_Control_and_Active_Target_Tracking/README_en_US.md) · 8.2 Gimbal and base control (in progress) | 8.1 ready |
 | **M9 · Robot arms** | Hand–eye calibration, MoveIt 2, Pinocchio and grasping with GraspNet | Future |
-| **M10 · Capstone** | Inspection, BEV with 3DGS, language navigation and semantic grasping | Future |
+| **[M10 · Capstone projects](docs/M10-Integrated-Projects/README.md)** | [10.1 Mobile manipulation](docs/M10-Integrated-Projects/10.1_Mobile_Manipulation/README_en_US.md) · [10.2 Vision-guided reverse parking](docs/M10-Integrated-Projects/10.2_Vision_Based_Parking/README_en_US.md) | Ready |
 
 ## Core Hardware
 
@@ -139,7 +141,7 @@ The chassis uses 20-series aluminum profiles and corner brackets. A DM-H65 hub m
 | :---: | :---: |
 | ![VLN model with cameras, LiDAR and two SO-101 arms](assets/showcase/hardware/vln-assembly.png) | ![Side view of the upper deck and folded arms](assets/showcase/hardware/vln-side.png) |
 
-**Hardware.** The robot now has two SO-101 arms and can be driven with a gamepad. Four fisheye cameras provide a stitched bird’s-eye view of the area around the robot.
+**Hardware.** The base moves within reach of the target, then one of the two SO-101 arms places it in the tray. For reversing, the robot uses a stitched view from four fisheye cameras to line up with the bay. [Explore both projects](docs/M10-Integrated-Projects/README.md).
 
 ### DM-H65 Chassis Python SDK
 
@@ -149,13 +151,14 @@ The Python SDK uses SocketCAN for differential drive. It includes CLI diagnostic
 
 ## Repository Layout
 
-- `docs/`  —  M01 to M08 guides, code and evidence
+- `docs/`  —  Lessons and lab notes for M01–M08 and M10
+- [`projects/`](projects/)  —  Source code and offline examples for grasping and parking
 - `hardware/bom/`  —  Parts and prices
 - `hardware/cad/`  —  Mechanical design and Onshape assembly
 - `hardware/robot_drivers/`  —  Chassis SDK, WebUI and examples
 - `assets/`  —  Illustrations, animations and roadmap
 - `README.md` · `README_CN.md`  —  Course home in both languages
-- `LABS.md` · `LABS_CN.md`  —  Index of 17 experiments
+- `LABS.md` · `LABS_CN.md`  —  Index of 18 experiments
 - `CONTRIBUTING.md` · `LICENSE`  —  Contribution and licensing notes
 
 ## Intended Audience and Prerequisites

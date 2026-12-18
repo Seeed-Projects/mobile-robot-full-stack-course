@@ -2,7 +2,7 @@
 
 [← Back to showcase](README.md#robot-showcase) · **English** · [中文](LABS_CN.md)
 
-[Camera systems](#camera-systems) · [AI perception](#ai-perception) · [Mapping and localization](#mapping-and-localization) · [Path planning](#path-planning) · [Language navigation](#language-navigation)
+[Camera systems](#camera-systems) · [AI perception](#ai-perception) · [Mapping and localization](#mapping-and-localization) · [Path planning](#path-planning) · [Language navigation](#language-navigation) · [Chassis control](#chassis-control)
 
 Select a title for the lesson or an animation for a closer look.
 
@@ -68,5 +68,13 @@ Select a title for the lesson or an animation for a closer look.
 [![Waypoint composition](assets/showcase/labs/20-trajectory.webp)](assets/showcase/labs/20-trajectory.webp)
 
 `Illustration` Each turn changes the direction of the next step.
+
+## Chassis control
+
+**[Gamepad control](hardware/robot_drivers/README_EN.md)**
+
+[![Steering the robot with a gamepad](assets/showcase/07-teleoperation.webp)](assets/showcase/07-teleoperation.webp)
+
+`REAL` Watch how the heading changes as the drive wheels turn at different speeds.
 
 [Top](#mobile-robot-experiments) · [Back to the showcase](README.md#robot-showcase)
