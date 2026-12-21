@@ -1,0 +1,3 @@
+!/models/assets/*.stl
+!/models/gemini2/meshes/*.STL
+/config/*.json

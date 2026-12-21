@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SO-ARM101 双臂 × Gemini 2 实时 URDF 控制</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --panel: #171c26;
+      --card: #1e2533;
+      --border: #2c364b;
+      --text: #e6ecf5;
+      --muted: #8f9bb3;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #viewport {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #1d2433 0%, #0d1016 100%);
+    }
+    #hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(18, 22, 31, 0.84);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      line-height: 1.6;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    #hud .title { font-weight: 700; font-size: 14px; margin-bottom: 4px; color: #fff; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .badge.hw { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .badge.sim { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .badge.off { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge.torque-on { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge.torque-off { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    #sidebar {
+      width: 385px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .arm-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .arm-tab {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #131822;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .arm-tab.active-left {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+    .arm-tab.active-right {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: var(--cyan);
+      color: #a5f3fc;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .xyz-readout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .xyz-box {
+      background: #131822;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+    }
+    .xyz-box .lbl { font-size: 11px; color: var(--muted); }
+    .xyz-box .val { font-size: 15px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+    .xyz-box.x .val { color: #f87171; }
+    .xyz-box.y .val { color: #4ade80; }
+    .xyz-box.z .val { color: #60a5fa; }
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .field input[type="number"], .field select {
+      width: 100%;
+      background: #111620;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #fff;
+      padding: 7px 8px;
+      font-size: 13px;
+      font-family: ui-monospace, monospace;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    button {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--accent); }
+    .btn-secondary { background: #334155; }
+    .btn-amber { background: #b45309; }
+    .btn-danger { background: var(--red); }
+    .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .preset-row button { padding: 6px 4px; font-size: 11px; background: #263144; }
+    .slider-row { margin-top: 8px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    #status-bar {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #121721;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      min-height: 36px;
+      line-height: 1.45;
+    }
+    #status-bar.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    #status-bar.err { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .joint-row {
+      display: grid;
+      grid-template-columns: 102px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .joint-name { color: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; }
+    .joint-bar { height: 6px; background: #10151f; border-radius: 999px; overflow: hidden; border: 1px solid #263044; }
+    .joint-bar-fill { height: 100%; background: var(--accent); width: 50%; }
+    .joint-val { text-align: right; font-family: ui-monospace, monospace; font-size: 11px; }
+    #rgbd-dock {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      background: rgba(18, 22, 31, 0.90);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      backdrop-filter: blur(8px);
+      width: 520px;
+      max-width: calc(100% - 28px);
+      z-index: 10;
+    }
+    #rgbd-dock .dock-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+    .rgbd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .cam-wrap {
+      position: relative;
+      background: #0a0d14;
+      border: 1px solid #2b3549;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: crosshair;
+      aspect-ratio: 4 / 3;
+    }
+    .cam-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      user-select: none;
+    }
+    .cam-tag {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #cbd5e1;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .crosshair {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      margin-left: -8px;
+      margin-top: -8px;
+      border: 2px solid #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.8);
+      pointer-events: none;
+      display: none;
+    }
+    .center-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1.5px dashed rgba(250, 204, 21, 0.85);
+      pointer-events: none;
+    }
+    .side-hint {
+      position: absolute;
+      bottom: 4px;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+    .side-hint.left { left: 6px; color: #fde68a; }
+    .side-hint.right { right: 6px; color: #a5f3fc; }
+    #pick-info {
+      margin-top: 7px;
+      font-size: 11px;
+      color: #94a3b8;
+      font-family: ui-monospace, monospace;
+      line-height: 1.45;
+    }
+    .yolo-item {
+      background: #131822;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 9px;
+      margin-top: 7px;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+    .yolo-item .row1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .yolo-item .meta { color: #94a3b8; font-family: ui-monospace, monospace; font-size: 11px; }
+    .yolo-item .act { display: flex; gap: 6px; margin-top: 6px; }
+    .yolo-item .act button { padding: 5px 8px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="hud">
+      <div class="title">SO-ARM101 双臂 × Gemini 2 (20mm) 实时 URDF</div>
+      <div style="margin-bottom:4px;">
+        <span id="badge-left" class="badge sim">左臂连接中...</span>
+        <span id="badge-right" class="badge sim">右臂连接中...</span>
+        <span id="badge-chassis" class="badge sim">底盘检测中...</span>
+      </div>
+      <div style="color:#94a3b8;">
+        默认后视视角（左臂在左 <span style="color:#f59e0b;">●</span> · 右臂在右 <span style="color:#06b6d4;">●</span> · 镜头朝 +X）<br/>
+        内侧净距 260 mm · 相机前距 20 mm · 左键旋转 · 右键平移 · 滚轮缩放
+      </div>
+    </div>
+
+    <div id="rgbd-dock">
+      <div class="dock-hdr">
+        <span>Gemini 2 RGB-D (frames.sock) · 点击图像算 TF 坐标</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-cam-pause" class="btn-secondary" style="flex:none;padding:2px 8px;font-size:11px;">暂停实时图</button>
+          <span id="cam-badge" class="badge sim" style="margin:0;">连接中...</span>
+        </div>
+      </div>
+      <div class="rgbd-grid">
+        <div class="cam-wrap" id="rgb-wrap">
+          <img id="cam-rgb" alt="RGB" draggable="false" />
+          <div class="cam-tag">RGB 彩色 (4:3)</div>
+          <div class="center-line"></div>
+          <div class="side-hint left">← 中心及左: 左臂</div>
+          <div class="side-hint right">右: 右臂 →</div>
+          <div class="crosshair" id="xh-rgb"></div>
+        </div>
+        <div class="cam-wrap" id="depth-wrap">
+          <img id="cam-depth" alt="Depth" draggable="false" />
+          <div class="cam-tag">Depth 对齐深度 (0.15~1.2m)</div>
+          <div class="center-line"></div>
+          <div class="crosshair" id="xh-depth"></div>
+        </div>
+      </div>
+      <div id="pick-info">点击彩色图或深度图上的物体，即可自动反投影并 TF 转换到机械臂坐标系。</div>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div class="arm-tabs">
+      <button id="tab-left" class="arm-tab active-left">左臂 Left (/dev/ttyACM0)</button>
+      <button id="tab-right" class="arm-tab">右臂 Right (/dev/ttyACM1)</button>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span id="ee-title">左臂末端位置 (left_base_link)</span>
+        <span id="badge-active-torque" class="badge torque-off">Torque OFF</span>
+      </h3>
+      <div class="xyz-readout">
+        <div class="xyz-box x"><div class="lbl">X (m)</div><div class="val" id="cur-x">0.000</div></div>
+        <div class="xyz-box y"><div class="lbl">Y (m)</div><div class="val" id="cur-y">0.000</div></div>
+        <div class="xyz-box z"><div class="lbl">Z (m)</div><div class="val" id="cur-z">0.000</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>目标 XYZ 控制 (当前控制: <span id="active-arm-lbl" style="color:#fbbf24;">左臂</span>)</h3>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="in-frame">输入坐标系 (TF 自动转换至目标臂)</label>
+        <select id="in-frame">
+          <option value="arm_base">当前臂底座坐标系 (arm_base)</option>
+          <option value="mount_plane">双臂世界安装面 (mount_plane)</option>
+          <option value="camera_color_optical_frame">Gemini 2 光学系 (camera_color_optical_frame)</option>
+          <option value="camera_depth_frame">Gemini 2 深度系 (camera_depth_frame)</option>
+        </select>
+      </div>
+      <div class="input-grid">
+        <div class="field">
+          <label for="in-x">X (m)</label>
+          <input id="in-x" type="number" step="0.01" value="0.220" />
+        </div>
+        <div class="field">
+          <label for="in-y">Y (m)</label>
+          <input id="in-y" type="number" step="0.01" value="0.000" />
+        </div>
+        <div class="field">
+          <label for="in-z">Z (m)</label>
+          <input id="in-z" type="number" step="0.01" value="0.160" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:8px;">
+        <label for="in-roll">5号关节 腕转角 wrist_roll (deg，留空=保持当前)</label>
+        <input id="in-roll" type="number" step="5" placeholder="自动或手动输入，如 -90 / 0 / 45" />
+      </div>
+
+      <div class="preset-row">
+        <button class="preset-btn" data-xyz="0.20,0.00,0.16">正前方</button>
+        <button class="preset-btn" data-xyz="0.20,0.10,0.16">偏左</button>
+        <button class="preset-btn" data-xyz="0.20,-0.10,0.16">偏右</button>
+        <button class="preset-btn" data-xyz="0.382,0.018,0.206">2048中位</button>
+      </div>
+
+      <div class="slider-row">
+        <label><span>速度上限 (安全硬限 ≤ 1.0 rad/s)</span><span id="speed-val">0.50 rad/s</span></label>
+        <input id="in-speed" type="range" min="0.15" max="1.00" step="0.05" value="0.50" />
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-preview" class="btn-secondary">IK 预览检查</button>
+        <button id="btn-move" class="btn-primary">移动到 XYZ</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-grasp" class="btn-amber">安全抓取 (张爪→悬停→下探→夹取→抬起)</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-mobile-grasp-xyz" class="btn-primary">底盘靠近该点并抓取 (任意标点)</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-copy-cur" class="btn-secondary" style="font-size:12px;">填入当前坐标</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span>YOLO-Seg + 3D 深度 OBB 识别抓取</span>
+        <span id="yolo-model-lbl" style="font-size:11px;color:#60a5fa;font-weight:500;">待识别</span>
+      </h3>
+      <div class="btn-row" style="margin-top:0;">
+        <button id="btn-yolo-detect" class="btn-primary">运行 YOLO 识别</button>
+        <button id="btn-yolo-view" class="btn-secondary">显示原始 RGB</button>
+      </div>
+      <div id="yolo-list" style="margin-top:6px;font-size:11.5px;color:#94a3b8;">
+        点击「运行 YOLO 识别」检测桌面物体、计算 3D 朝向与夹爪开合宽度。
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span>底盘点动测试 (8765 can0)</span>
+        <span id="chassis-odom-lbl" style="font-size:11px;color:#94a3b8;font-family:ui-monospace,monospace;">odom: --</span>
+      </h3>
+      <div class="btn-row" style="margin-top:0;">
+        <button id="btn-ch-fwd" class="btn-secondary">前进 +10cm</button>
+        <button id="btn-ch-back" class="btn-secondary">后退 -10cm</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-ch-left" class="btn-secondary">左转 +15°</button>
+        <button id="btn-ch-right" class="btn-secondary">右转 -15°</button>
+        <button id="btn-ch-stop" class="btn-danger">底盘停车</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>夹爪与安全控制</h3>
+      <div class="slider-row" style="margin-top:0;">
+        <label><span>当前臂夹爪开合 (Gripper)</span><span id="grip-val">35%</span></label>
+        <input id="in-grip" type="range" min="10" max="100" step="1" value="35" />
+      </div>
+      <div class="btn-row">
+        <button id="btn-grip" class="btn-secondary">设置当前臂夹爪</button>
+        <button id="btn-prepark" class="btn-secondary">当前臂展开位</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-park-one" class="btn-amber">当前臂归位卸力</button>
+        <button id="btn-park-both" class="btn-amber">双臂归位卸力</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-torque-off" class="btn-secondary">双臂卸力 (手动示教)</button>
+        <button id="btn-stop" class="btn-danger">双臂急停</button>
+      </div>
+    </div>
+
+    <div id="status-bar">正在连接后端服务...</div>
+
+    <div class="card">
+      <h3>当前臂实时关节角度 (deg)</h3>
+      <div id="joints-list"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from '/vendor/OrbitControls.js';
+    import { STLLoader } from '/vendor/STLLoader.js';
+
+    let activeArm = 'left';
+    let safeLimitsByArm = { left: {}, right: {} };
+    let lastState = null;
+
+    const container = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+
+    // Camera placed behind & above the dual arms looking toward +X:
+    // Left arm (+Y -> Three.js -Z) appears on the LEFT; Right arm (-Y -> Three.js +Z) appears on the RIGHT.
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.01, 20);
+    camera.position.set(-0.56, 0.48, 0.0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.14, 0.14, 0.0);
+    controls.enableDamping = true;
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    dirLight.position.set(1.2, 2.0, 1.4);
+    scene.add(dirLight);
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+    fillLight.position.set(-1.2, 1.0, -1.0);
+    scene.add(fillLight);
+
+    scene.add(new THREE.GridHelper(1.2, 24, 0x3b82f6, 0x263144));
+
+    // URDF Z-up root (+X forward, +Y left, +Z up)
+    const robotRoot = new THREE.Group();
+    robotRoot.rotation.x = -Math.PI / 2;
+    scene.add(robotRoot);
+    robotRoot.add(new THREE.AxesHelper(0.12));
+
+    // Target sphere
+    const targetMarker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.011, 20, 20),
+      new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x14532d, roughness: 0.3 })
+    );
+    targetMarker.visible = false;
+    robotRoot.add(targetMarker);
+
+    // Dual EE markers (amber = left, cyan = right)
+    const eeMarkers = {
+      left: new THREE.Mesh(
+        new THREE.SphereGeometry(0.007, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, roughness: 0.2 })
+      ),
+      right: new THREE.Mesh(
+        new THREE.SphereGeometry(0.007, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x164e63, roughness: 0.2 })
+      ),
+    };
+    robotRoot.add(eeMarkers.left);
+    robotRoot.add(eeMarkers.right);
+
+    const jointControllers = {};
+
+    function buildJointUI(armJoints) {
+      const list = document.getElementById('joints-list');
+      list.innerHTML = '';
+      for (const name of [...armJoints, 'gripper']) {
+        const row = document.createElement('div');
+        row.className = 'joint-row';
+        row.innerHTML = `
+          <div class="joint-name">${name}</div>
+          <div class="joint-bar"><div class="joint-bar-fill" id="bar-${name}"></div></div>
+          <div class="joint-val" id="val-${name}">0.0°</div>
+        `;
+        list.appendChild(row);
+      }
+    }
+
+    async function loadURDFScene() {
+      const resp = await fetch('/api/scene');
+      const spec = await resp.json();
+      safeLimitsByArm = spec.safe_limits_deg_by_arm || { left: spec.safe_limits_deg, right: spec.safe_limits_deg };
+      buildJointUI(spec.arm_joints);
+
+      const linkGroups = {};
+      for (const lname of Object.keys(spec.links)) {
+        linkGroups[lname] = new THREE.Group();
+        linkGroups[lname].name = lname;
+      }
+      robotRoot.add(linkGroups[spec.base_link]);
+
+      const loader = new STLLoader();
+      const meshCache = new Map();
+      function loadMesh(url) {
+        if (!meshCache.has(url)) {
+          meshCache.set(url, new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject)));
+        }
+        return meshCache.get(url);
+      }
+
+      const meshPromises = [];
+      for (const [lname, visuals] of Object.entries(spec.links)) {
+        const lgroup = linkGroups[lname];
+        for (const vis of visuals) {
+          const url = '/model/' + vis.mesh;
+          meshPromises.push(loadMesh(url).then((geom) => {
+            geom.computeVertexNormals();
+            const [r, g, b, a] = vis.rgba;
+            const mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(r, g, b),
+              roughness: 0.55,
+              metalness: 0.18,
+              transparent: a < 0.99,
+              opacity: a,
+            });
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.position.set(vis.xyz[0], vis.xyz[1], vis.xyz[2]);
+            mesh.rotation.set(vis.rpy[0], vis.rpy[1], vis.rpy[2], 'ZYX');
+            lgroup.add(mesh);
+          }).catch((e) => console.warn('STL load failed:', url, e)));
+        }
+      }
+
+      for (const j of spec.joints) {
+        const parentGroup = linkGroups[j.parent];
+        const childGroup = linkGroups[j.child];
+        if (!parentGroup || !childGroup) continue;
+
+        const originGroup = new THREE.Group();
+        originGroup.position.set(j.xyz[0], j.xyz[1], j.xyz[2]);
+        originGroup.rotation.set(j.rpy[0], j.rpy[1], j.rpy[2], 'ZYX');
+        parentGroup.add(originGroup);
+
+        if (j.type === 'revolute') {
+          const rotGroup = new THREE.Group();
+          originGroup.add(rotGroup);
+          rotGroup.add(childGroup);
+          const axisVec = new THREE.Vector3(j.axis[0], j.axis[1], j.axis[2]).normalize();
+          jointControllers[j.name] = { rotGroup, axisVec };
+        } else {
+          originGroup.add(childGroup);
+        }
+      }
+
+      if (spec.highlight_frames) {
+        for (const fname of spec.highlight_frames) {
+          if (fname === spec.base_link) continue;
+          const grp = linkGroups[fname];
+          if (grp) grp.add(new THREE.AxesHelper(fname.includes('camera') ? 0.07 : 0.09));
+        }
+      }
+      await Promise.allSettled(meshPromises);
+    }
+
+    function selectArm(side) {
+      activeArm = side;
+      document.getElementById('tab-left').className = 'arm-tab' + (side === 'left' ? ' active-left' : '');
+      document.getElementById('tab-right').className = 'arm-tab' + (side === 'right' ? ' active-right' : '');
+      const lbl = document.getElementById('active-arm-lbl');
+      lbl.textContent = side === 'left' ? '左臂' : '右臂';
+      lbl.style.color = side === 'left' ? '#fbbf24' : '#22d3ee';
+      if (lastState) applyState(lastState);
+    }
+
+    function getDisplayXYZ(armState) {
+      const selFrame = document.getElementById('in-frame').value;
+      if (selFrame === 'mount_plane' && armState.ee_xyz_world) return armState.ee_xyz_world;
+      if (selFrame === 'camera_color_optical_frame' && armState.ee_xyz_camera) return armState.ee_xyz_camera;
+      return armState.ee_xyz;
+    }
+
+    function applyState(st) {
+      lastState = st;
+      const leftA = st.arms.left;
+      const rightA = st.arms.right;
+
+      const bL = document.getElementById('badge-left');
+      bL.textContent = `左臂 ${leftA.connected ? (st.mode === 'sim' ? 'SIM' : leftA.port) : '未连接'}`;
+      bL.className = 'badge ' + (!leftA.connected ? 'off' : st.mode === 'sim' ? 'sim' : 'hw');
+
+      const bR = document.getElementById('badge-right');
+      bR.textContent = `右臂 ${rightA.connected ? (st.mode === 'sim' ? 'SIM' : rightA.port) : '未连接'}`;
+      bR.className = 'badge ' + (!rightA.connected ? 'off' : st.mode === 'sim' ? 'sim' : 'hw');
+
+      // Update ALL URDF joints (both left & right simultaneously!)
+      if (st.joints_rad) {
+        for (const [jname, angle] of Object.entries(st.joints_rad)) {
+          const ctrl = jointControllers[jname];
+          if (ctrl) ctrl.rotGroup.setRotationFromAxisAngle(ctrl.axisVec, angle);
+        }
+      }
+
+      if (leftA.ee_xyz_world) eeMarkers.left.position.set(...leftA.ee_xyz_world);
+      if (rightA.ee_xyz_world) eeMarkers.right.position.set(...rightA.ee_xyz_world);
+
+      // Active arm details
+      const curA = st.arms[activeArm];
+      const bT = document.getElementById('badge-active-torque');
+      bT.textContent = curA.torque_enabled ? 'Torque ON' : 'Torque OFF';
+      bT.className = 'badge ' + (curA.torque_enabled ? 'torque-on' : 'torque-off');
+
+      const selFrame = document.getElementById('in-frame').value;
+      const frameLabel = selFrame === 'arm_base' ? `${activeArm}_base_link` : selFrame;
+      document.getElementById('ee-title').textContent = `${activeArm === 'left' ? '左臂' : '右臂'}末端 (${frameLabel})`;
+
+      const disp = getDisplayXYZ(curA);
+      if (disp) {
+        document.getElementById('cur-x').textContent = disp[0].toFixed(3);
+        document.getElementById('cur-y').textContent = disp[1].toFixed(3);
+        document.getElementById('cur-z').textContent = disp[2].toFixed(3);
+      }
+
+      const limits = safeLimitsByArm[activeArm] || {};
+      if (curA.joints_deg) {
+        for (const [jname, deg] of Object.entries(curA.joints_deg)) {
+          const valEl = document.getElementById('val-' + jname);
+          const barEl = document.getElementById('bar-' + jname);
+          if (valEl) valEl.textContent = deg.toFixed(1) + '°';
+          if (barEl && limits[jname]) {
+            const [lo, hi] = limits[jname];
+            const pct = Math.max(0, Math.min(100, ((deg - lo) / (hi - lo)) * 100));
+            barEl.style.width = pct.toFixed(1) + '%';
+          }
+        }
+      }
+      const gVal = document.getElementById('val-gripper');
+      const gBar = document.getElementById('bar-gripper');
+      if (gVal) gVal.textContent = curA.gripper_pct.toFixed(0) + '%';
+      if (gBar) gBar.style.width = Math.max(0, Math.min(100, curA.gripper_pct)) + '%';
+
+      const sb = document.getElementById('status-bar');
+      sb.textContent = curA.status || st.status || '';
+      sb.className = curA.last_error ? 'err' : 'ok';
+    }
+
+    function setStatus(msg, isErr = false) {
+      const sb = document.getElementById('status-bar');
+      sb.textContent = msg;
+      sb.className = isErr ? 'err' : 'ok';
+    }
+
+    async function postJSON(url, payload = {}) {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      return resp.json();
+    }
+
+    let activeGraspWidth = { open_pct: 85, close_pct: 18 };
+
+    function readInputs() {
+      const rollStr = document.getElementById('in-roll').value.trim();
+      const payload = {
+        arm: activeArm,
+        x: parseFloat(document.getElementById('in-x').value),
+        y: parseFloat(document.getElementById('in-y').value),
+        z: parseFloat(document.getElementById('in-z').value),
+        speed: parseFloat(document.getElementById('in-speed').value),
+        frame: document.getElementById('in-frame').value,
+        open_pct: activeGraspWidth.open_pct,
+        close_pct: activeGraspWidth.close_pct,
+      };
+      if (rollStr !== '' && !Number.isNaN(parseFloat(rollStr))) {
+        payload.wrist_roll_rad = parseFloat(rollStr) * Math.PI / 180.0;
+      }
+      return payload;
+    }
+
+    document.getElementById('tab-left').addEventListener('click', () => selectArm('left'));
+    document.getElementById('tab-right').addEventListener('click', () => selectArm('right'));
+    document.getElementById('in-frame').addEventListener('change', () => { if (lastState) applyState(lastState); });
+
+    document.getElementById('in-speed').addEventListener('input', (e) => {
+      document.getElementById('speed-val').textContent = parseFloat(e.target.value).toFixed(2) + ' rad/s';
+    });
+    document.getElementById('in-grip').addEventListener('input', (e) => {
+      document.getElementById('grip-val').textContent = e.target.value + '%';
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [x, y, z] = btn.dataset.xyz.split(',');
+        document.getElementById('in-frame').value = 'arm_base';
+        document.getElementById('in-x').value = parseFloat(x).toFixed(3);
+        document.getElementById('in-y').value = parseFloat(y).toFixed(3);
+        document.getElementById('in-z').value = parseFloat(z).toFixed(3);
+        document.getElementById('btn-preview').click();
+      });
+    });
+
+    document.getElementById('btn-copy-cur').addEventListener('click', () => {
+      if (!lastState) return;
+      const disp = getDisplayXYZ(lastState.arms[activeArm]);
+      if (!disp) return;
+      document.getElementById('in-x').value = disp[0].toFixed(3);
+      document.getElementById('in-y').value = disp[1].toFixed(3);
+      document.getElementById('in-z').value = disp[2].toFixed(3);
+    });
+
+    document.getElementById('btn-preview').addEventListener('click', async () => {
+      const p = readInputs();
+      const res = await postJSON('/api/preview_xyz', p);
+      if (res.target_xyz_world) {
+        targetMarker.visible = true;
+        targetMarker.position.set(...res.target_xyz_world);
+      }
+      targetMarker.material.color.setHex(res.success ? 0x22c55e : 0xef4444);
+      setStatus(`[${p.arm}] IK 预览: ${res.message}`, !res.success);
+    });
+
+    document.getElementById('btn-move').addEventListener('click', async () => {
+      const p = readInputs();
+      setStatus(`[${p.arm}] 正在移动到 (${p.x.toFixed(3)}, ${p.y.toFixed(3)}, ${p.z.toFixed(3)})...`);
+      const res = await postJSON('/api/move_xyz', p);
+      if (res.target_xyz_world) {
+        targetMarker.visible = true;
+        targetMarker.position.set(...res.target_xyz_world);
+      }
+      targetMarker.material.color.setHex(res.success ? 0x22c55e : 0xef4444);
+      setStatus(`[${p.arm}] ${res.message || (res.success ? '移动完成' : '移动失败')}`, !res.success);
+    });
+
+    document.getElementById('btn-grasp').addEventListener('click', async () => {
+      const p = readInputs();
+      setStatus(`[${p.arm}] 正在执行安全抓取流程 (悬停→下探→闭合→抬起)...`);
+      const res = await postJSON('/api/grasp_xyz', p);
+      if (res.target_xyz_world) {
+        targetMarker.visible = true;
+        targetMarker.position.set(...res.target_xyz_world);
+      }
+      targetMarker.material.color.setHex(res.success ? 0x22c55e : 0xef4444);
+      setStatus(`[${p.arm}] ${res.message || (res.success ? '抓取完成' : '抓取失败')}`, !res.success);
+    });
+
+    document.getElementById('btn-mobile-grasp-xyz').addEventListener('click', async () => {
+      const p = readInputs();
+      setStatus(`[底盘+${p.arm}] 正在自动靠近标定点 (${p.x.toFixed(3)}, ${p.y.toFixed(3)}, ${p.z.toFixed(3)}) 并抓取...`);
+      const res = await postJSON('/api/mobile_grasp_xyz', p);
+      if (res.target_xyz_world) {
+        targetMarker.visible = true;
+        targetMarker.position.set(...res.target_xyz_world);
+      }
+      targetMarker.material.color.setHex(res.success ? 0x22c55e : 0xef4444);
+      setStatus(`[底盘+${p.arm}] ${res.message || (res.success ? '靠近并抓取完成' : '任务失败')}`, !res.success);
+    });
+
+    // Gemini 2 RGB-D live preview & click-to-3D TF
+    const camRgb = document.getElementById('cam-rgb');
+    const camDepth = document.getElementById('cam-depth');
+    const camBadge = document.getElementById('cam-badge');
+    const pickInfo = document.getElementById('pick-info');
+    const xhRgb = document.getElementById('xh-rgb');
+    const xhDepth = document.getElementById('xh-depth');
+
+    let showYoloOverlay = false;
+    let camPaused = false;
+
+    function updateCamSources() {
+      if (camPaused) {
+        camRgb.removeAttribute('src');
+        camDepth.removeAttribute('src');
+        return;
+      }
+      camRgb.src = showYoloOverlay
+        ? ('/api/yolo/rgb.jpg?t=' + Date.now())
+        : ('/api/camera/rgb.mjpg?t=' + Date.now());
+      camDepth.src = '/api/camera/depth.mjpg?t=' + Date.now();
+    }
+
+    document.getElementById('btn-cam-pause').addEventListener('click', (e) => {
+      camPaused = !camPaused;
+      e.currentTarget.textContent = camPaused ? '恢复实时图' : '暂停实时图';
+      updateCamSources();
+    });
+
+    function startCameraLoops() {
+      updateCamSources();
+      // Auto-reconnect MJPEG stream only if it errors
+      camRgb.onerror = () => { if (!camPaused && !showYoloOverlay) setTimeout(updateCamSources, 1500); };
+      camDepth.onerror = () => { if (!camPaused) setTimeout(() => { camDepth.src = '/api/camera/depth.mjpg?t=' + Date.now(); }, 1500); };
+
+      setInterval(async () => {
+        try {
+          const st = await (await fetch('/api/camera/status')).json();
+          if (st.online) {
+            camBadge.textContent = `在线 · 深度有效 ${st.valid_depth_pct}%`;
+            camBadge.className = 'badge hw';
+          } else {
+            camBadge.textContent = st.error || '离线';
+            camBadge.className = 'badge off';
+          }
+        } catch (e) {
+          camBadge.textContent = '断开';
+          camBadge.className = 'badge off';
+        }
+        try {
+          const cs = await (await fetch('/api/chassis/status')).json();
+          const bC = document.getElementById('badge-chassis');
+          const oLbl = document.getElementById('chassis-odom-lbl');
+          if (!cs.online) {
+            bC.textContent = '底盘离线';
+            bC.className = 'badge off';
+            if (oLbl) oLbl.textContent = '离线';
+          } else if (cs.emergency_stop) {
+            bC.textContent = '底盘急停锁定 (8765)';
+            bC.className = 'badge torque-on';
+            if (oLbl && cs.odom) oLbl.textContent = `(${cs.odom.x.toFixed(2)}, ${cs.odom.y.toFixed(2)}) ${cs.odom.yaw_deg}°`;
+          } else {
+            bC.textContent = cs.is_moving ? '底盘移动中' : '底盘就绪 (can0)';
+            bC.className = 'badge hw';
+            if (oLbl && cs.odom) oLbl.textContent = `(${cs.odom.x.toFixed(2)}, ${cs.odom.y.toFixed(2)}) ${cs.odom.yaw_deg}°`;
+          }
+        } catch (e) {}
+      }, 3000);
+    }
+
+    async function handleCamClick(ev, wrapEl) {
+      const rect = wrapEl.getBoundingClientRect();
+      const uNorm = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      const vNorm = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+      for (const xh of [xhRgb, xhDepth]) {
+        xh.style.display = 'block';
+        xh.style.left = (uNorm * 100).toFixed(2) + '%';
+        xh.style.top = (vNorm * 100).toFixed(2) + '%';
+      }
+      pickInfo.textContent = '正在反投影并计算 TF...';
+      const res = await postJSON('/api/camera/pick_pixel', { u_norm: uNorm, v_norm: vNorm });
+      if (!res.success) {
+        pickInfo.textContent = res.message || '点选失败';
+        setStatus(res.message || '点选失败', true);
+        return;
+      }
+      for (const xh of [xhRgb, xhDepth]) {
+        xh.style.borderColor = res.reachable ? '#22c55e' : '#ef4444';
+      }
+      targetMarker.visible = true;
+      targetMarker.position.set(...res.world_xyz);
+      targetMarker.material.color.setHex(res.reachable ? 0x22c55e : 0xef4444);
+
+      // Auto-select recommended arm and populate mount_plane XYZ for immediate move/grasp
+      if (res.recommended_arm) selectArm(res.recommended_arm);
+      document.getElementById('in-frame').value = 'mount_plane';
+      document.getElementById('in-x').value = res.world_xyz[0].toFixed(3);
+      document.getElementById('in-y').value = res.world_xyz[1].toFixed(3);
+      document.getElementById('in-z').value = res.world_xyz[2].toFixed(3);
+
+      const assigned = res.assigned_arm || res.recommended_arm;
+      const ikA = assigned === 'left' ? res.ik_left : res.ik_right;
+      const baseXYZ = assigned === 'left' ? res.left_base_xyz : res.right_base_xyz;
+      const armCn = assigned === 'left' ? '左臂' : '右臂';
+      pickInfo.innerHTML =
+        `像素(${res.pixel[0]},${res.pixel[1]}) · 深度 <b>${(res.depth_m * 1000).toFixed(0)} mm</b> · 分配: <b>${armCn}</b> (${ikA.success ? '✓ 可达 ' + ikA.err_mm + 'mm' : '✗ 超出范围'})<br/>` +
+        `相机系: (${res.camera_xyz.join(', ')}) m · 世界系: <b>(${res.world_xyz.join(', ')}) m</b><br/>` +
+        `${armCn}底座系: <b>(${baseXYZ.join(', ')}) m</b>`;
+      setStatus(res.message, !res.reachable);
+    }
+
+    document.getElementById('rgb-wrap').addEventListener('click', (e) => handleCamClick(e, e.currentTarget));
+    document.getElementById('depth-wrap').addEventListener('click', (e) => handleCamClick(e, e.currentTarget));
+
+    document.getElementById('btn-yolo-view').addEventListener('click', (e) => {
+      showYoloOverlay = !showYoloOverlay;
+      e.currentTarget.textContent = showYoloOverlay ? '切回实时 RGB 流' : '查看 YOLO 定位快照';
+      if (!camPaused) {
+        camRgb.src = showYoloOverlay
+          ? ('/api/yolo/rgb.jpg?t=' + Date.now())
+          : ('/api/camera/rgb.mjpg?t=' + Date.now());
+      }
+    });
+
+    document.getElementById('btn-yolo-detect').addEventListener('click', async () => {
+      const listEl = document.getElementById('yolo-list');
+      listEl.textContent = '正在运行 GPU YOLO 推理与 3D OBB 计算...';
+      setStatus('正在运行 YOLO + 3D OBB 识别...');
+      try {
+        const res = await (await fetch('/api/yolo/detect')).json();
+        if (!res.success) {
+          listEl.textContent = res.message || '识别失败';
+          setStatus(res.message || '识别失败', true);
+          return;
+        }
+        // Keep live real-time RGB video running continuously; do NOT freeze or loop YOLO!
+        showYoloOverlay = false;
+        document.getElementById('btn-yolo-view').textContent = '查看 YOLO 定位快照';
+        if (!camPaused) camRgb.src = '/api/camera/rgb.mjpg?t=' + Date.now();
+        document.getElementById('yolo-model-lbl').textContent = `${res.model} · ${res.infer_ms}ms`;
+        setStatus(res.message, false);
+
+        if (!res.detections || res.detections.length === 0) {
+          listEl.textContent = '未检测到带有效深度的物体。';
+          return;
+        }
+        listEl.innerHTML = '';
+        for (const d of res.detections) {
+          const item = document.createElement('div');
+          item.className = 'yolo-item';
+          const armCn = d.assigned_arm === 'left' ? '左臂' : '右臂';
+          const armColor = d.assigned_arm === 'left' ? '#fbbf24' : '#22d3ee';
+          const reachBadge = d.reachable
+            ? `<span style="color:#4ade80;">✓ 可达 (${d.ik_err_mm}mm)</span>`
+            : `<span style="color:#f87171;">✗ 不可达</span>`;
+          item.innerHTML = `
+            <div class="row1">
+              <span>#${d.id} ${d.class_name} (${(d.confidence * 100).toFixed(0)}%)</span>
+              <span style="color:${armColor};">${armCn}</span>
+            </div>
+            <div class="meta">
+              宽 ${d.width_mm}mm × 长 ${d.length_mm}mm × 高 ${d.height_mm}mm (${d.is_upright ? '竖立' : '平放'})<br/>
+              腕转角 ${d.wrist_roll_deg}° · 夹爪 ${d.open_pct}% → ${d.close_pct}% · ${reachBadge}
+            </div>
+            <div class="act">
+              <button class="btn-secondary btn-y-prev">3D 预览</button>
+              <button class="btn-amber btn-y-grasp" ${d.reachable ? '' : 'disabled'}>直接抓取 (${armCn})</button>
+              <button class="btn-primary btn-y-mobile">底盘靠近+抓取</button>
+            </div>
+          `;
+          item.querySelector('.btn-y-prev').addEventListener('click', () => {
+            selectArm(d.assigned_arm);
+            document.getElementById('in-frame').value = 'mount_plane';
+            document.getElementById('in-x').value = d.world_xyz[0].toFixed(3);
+            document.getElementById('in-y').value = d.world_xyz[1].toFixed(3);
+            document.getElementById('in-z').value = d.world_xyz[2].toFixed(3);
+            document.getElementById('in-roll').value = d.wrist_roll_deg.toFixed(1);
+            activeGraspWidth = { open_pct: d.open_pct, close_pct: d.close_pct };
+            targetMarker.visible = true;
+            targetMarker.position.set(...d.world_xyz);
+            targetMarker.material.color.setHex(d.reachable ? 0x22c55e : 0xef4444);
+            setStatus(`预览 #${d.id} ${d.class_name} -> ${armCn} 世界(${d.world_xyz.join(', ')}) 5号关节 ${d.wrist_roll_deg}° 夹爪 ${d.open_pct}%→${d.close_pct}%`);
+          });
+          item.querySelector('.btn-y-grasp').addEventListener('click', async () => {
+            const speed = parseFloat(document.getElementById('in-speed').value);
+            selectArm(d.assigned_arm);
+            targetMarker.visible = true;
+            targetMarker.position.set(...d.world_xyz);
+            setStatus(`[${armCn}] 正在抓取 #${d.id} ${d.class_name} (腕转 ${d.wrist_roll_deg}°, 夹爪 ${d.open_pct}%→${d.close_pct}%)...`);
+            const gr = await postJSON('/api/yolo/grasp', { det_id: d.id, speed });
+            setStatus(`[${armCn}] ${gr.message || (gr.success ? '抓取完成' : '抓取失败')}`, !gr.success);
+          });
+          item.querySelector('.btn-y-mobile').addEventListener('click', async () => {
+            const speed = parseFloat(document.getElementById('in-speed').value);
+            selectArm(d.assigned_arm);
+            targetMarker.visible = true;
+            targetMarker.position.set(...d.world_xyz);
+            setStatus(`[底盘+${armCn}] 正在自动靠近并抓取 #${d.id} ${d.class_name}...`);
+            const gr = await postJSON('/api/mobile_grasp', { det_id: d.id, speed });
+            setStatus(`[底盘+${armCn}] ${gr.message || (gr.success ? '靠近并抓取完成' : '任务失败')}`, !gr.success);
+          });
+          listEl.appendChild(item);
+        }
+      } catch (err) {
+        listEl.textContent = '请求失败: ' + err;
+        setStatus('YOLO 请求失败', true);
+      }
+    });
+
+    document.getElementById('btn-grip').addEventListener('click', async () => {
+      const pct = parseFloat(document.getElementById('in-grip').value);
+      const speed = parseFloat(document.getElementById('in-speed').value);
+      const res = await postJSON('/api/gripper', { arm: activeArm, gripper_pct: pct, speed });
+      setStatus(res.message || '夹爪已更新', !res.ok);
+    });
+
+    document.getElementById('btn-prepark').addEventListener('click', async () => {
+      const speed = parseFloat(document.getElementById('in-speed').value);
+      const res = await postJSON('/api/prepark', { arm: activeArm, speed });
+      setStatus(res.message || '已到达安全展开位', !res.ok);
+    });
+
+    document.getElementById('btn-park-one').addEventListener('click', async () => {
+      setStatus(`[${activeArm}] 正在安全归位并卸力...`);
+      const res = await postJSON('/api/park', { arm: activeArm });
+      setStatus(res.message || '已归位卸力', !res.ok);
+    });
+
+    document.getElementById('btn-park-both').addEventListener('click', async () => {
+      setStatus('双臂正在安全归位并卸力...');
+      const res = await postJSON('/api/park', { arm: 'both' });
+      setStatus(res.message || '双臂已归位卸力', !res.ok);
+    });
+
+    document.getElementById('btn-stop').addEventListener('click', async () => {
+      const res = await postJSON('/api/stop', { arm: 'both' });
+      setStatus(res.message || '已急停', false);
+    });
+
+    async function chassisJog(payload, label) {
+      setStatus(`正在执行底盘点动: ${label}...`);
+      const res = await postJSON('/api/chassis/jog', payload);
+      setStatus(res.message || (res.ok ? '底盘移动完成' : '底盘移动失败'), !res.ok);
+    }
+    document.getElementById('btn-ch-fwd').addEventListener('click', () => chassisJog({ dist_m: 0.10 }, '前进 +10cm'));
+    document.getElementById('btn-ch-back').addEventListener('click', () => chassisJog({ dist_m: -0.10 }, '后退 -10cm'));
+    document.getElementById('btn-ch-left').addEventListener('click', () => chassisJog({ turn_deg: 15 }, '左转 +15°'));
+    document.getElementById('btn-ch-right').addEventListener('click', () => chassisJog({ turn_deg: -15 }, '右转 -15°'));
+    document.getElementById('btn-ch-stop').addEventListener('click', async () => {
+      const res = await postJSON('/api/chassis/stop', {});
+      setStatus(res.message || '底盘已停车', false);
+    });
+
+    document.getElementById('btn-torque-off').addEventListener('click', async () => {
+      const res = await postJSON('/api/torque_off', { arm: 'both' });
+      setStatus(res.message || '双臂力矩已关闭', false);
+    });
+
+    function connectStream() {
+      const es = new EventSource('/api/stream');
+      es.onmessage = (ev) => {
+        try { applyState(JSON.parse(ev.data)); } catch (e) {}
+      };
+      es.onerror = () => setStatus('与后端连接断开，正在重连...', true);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    loadURDFScene().then(() => {
+      connectStream();
+      startCameraLoops();
+      animate();
+    });
+  </script>
+</body>
+</html>

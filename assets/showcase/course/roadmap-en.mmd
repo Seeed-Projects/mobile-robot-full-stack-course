@@ -1,0 +1,24 @@
+flowchart TD
+    M1["M1 · Jetson setup"]
+    M2["M2 · Camera systems"]
+    M3["M3 · Sensor fusion"]
+    M4["M4 · AI perception"]
+    M5["M5 · 3D mapping & SLAM"]
+    M6["M6 · Navigation"]
+    M7["M7 · Language navigation"]
+    M8["M8 · Active vision"]
+    M9["M9 · Robot arms"]
+    M10["M10 · Capstone projects"]
+    M1 --> M2
+    M1 --> M3
+    M2 --> M4
+    M2 --> M5
+    M3 --> M5
+    M5 --> M6
+    M4 --> M7
+    M6 -. optional .-> M7
+    M4 --> M8
+    M6 --> M8
+    M4 --> M9
+    M9 --> M10
+    M6 --> M10

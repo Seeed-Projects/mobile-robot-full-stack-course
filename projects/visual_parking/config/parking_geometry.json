@@ -1,0 +1,13 @@
+{
+  "mode": "shadow",
+  "revision": null,
+  "bay_inner_length_m": null,
+  "bay_inner_width_m": null,
+  "body_length_m": null,
+  "body_width_m": null,
+  "body_center_forward_m": null,
+  "body_center_left_m": null,
+  "position_uncertainty_m": null,
+  "stopping_distance_m": null,
+  "corner_docking": null
+}
